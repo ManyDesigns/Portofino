@@ -93,7 +93,7 @@ public class StreamingCommonsMultipartWrapper implements MultipartWrapper {
             this.charset = request.getCharacterEncoding();
             DiskFileItemFactory factory =  (new DiskFileItemFactory.Builder()).setPath(tempDir.toPath()).get();
             JakartaServletFileUpload upload = new JakartaServletFileUpload(factory);
-            upload.setSizeMax(maxPostSize);
+            upload.setMaxSize(maxPostSize);
             FileItemInputIterator iterator = upload.getItemIterator(request);
 
             Map<String,List<String>> params = new HashMap<String, List<String>>();
