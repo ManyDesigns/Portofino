@@ -31,12 +31,13 @@
            <version>${jakarta.ws.rs.api.version}</version>
             <scope>provided</scope>
         </dependency>
-<!--        <dependency>
+        <!-- JSTL API (LocalizationContext, Config): not transitive, glassfish impl declares it as provided -->
+        <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
             <version>3.0.1</version>
             <scope>compile</scope>
-        </dependency>-->
+        </dependency>
         <dependency>
             <groupId>org.glassfish.web</groupId>
             <artifactId>jakarta.servlet.jsp.jstl</artifactId>
