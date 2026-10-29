@@ -1,7 +1,7 @@
 import com.manydesigns.elements.util.MimeTypes
 
-import javax.servlet.*
-import javax.ws.rs.*
+import jakarta.servlet.*
+import jakarta.ws.rs.*
 
 import com.manydesigns.elements.messages.*
 import com.manydesigns.elements.reflection.*
