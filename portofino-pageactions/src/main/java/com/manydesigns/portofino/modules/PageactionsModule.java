@@ -36,7 +36,6 @@ import com.manydesigns.portofino.pageactions.registry.TemplateRegistry;
 import com.manydesigns.portofino.pageactions.text.TextAction;
 import com.manydesigns.portofino.shiro.SecurityGroovyRealm;
 import groovy.util.GroovyScriptEngine;
-import net.sf.ehcache.CacheManager;
 import org.apache.commons.configuration.Configuration;
 import org.apache.shiro.lang.util.LifecycleUtils;
 import org.apache.shiro.mgt.RealmSecurityManager;
@@ -84,8 +83,6 @@ public class PageactionsModule implements Module {
 
     protected EnvironmentLoader environmentLoader = new EnvironmentLoader();
 
-    protected CacheManager cacheManager;
-
     protected ModuleStatus status = ModuleStatus.CREATED;
 
     //**************************************************************************
@@ -93,7 +90,6 @@ public class PageactionsModule implements Module {
     //**************************************************************************
 
     public static final String PAGES_DIRECTORY = "PAGES_DIRECTORY";
-    public static final String EHCACHE_MANAGER = "portofino.ehcache.manager";
     public static final String PAGE_ACTIONS_REGISTRY =
             "com.manydesigns.portofino.pageactions.registry.PageActionRegistry";
     public static final String TEMPLATES_REGISTRY =
@@ -140,10 +136,6 @@ public class PageactionsModule implements Module {
     public void init() {
         logger.debug("Initializing dispatcher");
         DispatcherLogic.init(configuration);
-
-        logger.info("Initializing ehcache service");
-        cacheManager = CacheManager.newInstance();
-        servletContext.setAttribute(EHCACHE_MANAGER, cacheManager);
 
         File pagesDirectory = new File(applicationDirectory, "pages");
         logger.info("Pages directory: " + pagesDirectory);
@@ -250,8 +242,6 @@ public class PageactionsModule implements Module {
     public void destroy() {
         logger.info("Destroying Shiro environment...");
         environmentLoader.destroyEnvironment(servletContext);
-        logger.info("Shutting down cache...");
-        cacheManager.shutdown();
         status = ModuleStatus.DESTROYED;
     }
 
