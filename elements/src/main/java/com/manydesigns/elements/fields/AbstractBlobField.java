@@ -32,8 +32,8 @@ import com.manydesigns.elements.util.MemoryUtil;
 import com.manydesigns.elements.xml.XhtmlBuffer;
 import net.sourceforge.stripes.action.FileBean;
 import net.sourceforge.stripes.controller.StripesRequestWrapper;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joda.time.DateTime;
@@ -185,31 +185,31 @@ public abstract class AbstractBlobField extends AbstractField<Blob> implements M
 
             String radioId = id + UPLOAD_KEEP;
             String script = "var inptxt = this.ownerDocument.getElementById('"
-                    + StringEscapeUtils.escapeJavaScript(innerId) + "');"
+                    + StringEscapeUtils.escapeEcmaScript(innerId) + "');"
                     + "inptxt.disabled=true;inptxt.value='';";
-            script+="$('#"+StringEscapeUtils.escapeJavaScript(innerId)+"').fileinput('disable');";
-             script+="$('#fileinput_"+StringEscapeUtils.escapeJavaScript(id)+"').hide();";
+            script+="$('#"+StringEscapeUtils.escapeEcmaScript(innerId)+"').fileinput('disable');";
+             script+="$('#fileinput_"+StringEscapeUtils.escapeEcmaScript(id)+"').hide();";
 
             printRadio(xb, radioId, "elements.field.upload.keep",
                     UPLOAD_KEEP, true, script);
 
             radioId = id + UPLOAD_MODIFY;
             script = "var inptxt = this.ownerDocument.getElementById('"
-                    + StringEscapeUtils.escapeJavaScript(innerId) + "');"
+                    + StringEscapeUtils.escapeEcmaScript(innerId) + "');"
                     + "inptxt.disabled=false;inptxt.value='';";
 
-            script+="$('#"+StringEscapeUtils.escapeJavaScript(innerId)+"').fileinput('enable');";
-             script+="$('#fileinput_"+StringEscapeUtils.escapeJavaScript(id)+"').show();";
+            script+="$('#"+StringEscapeUtils.escapeEcmaScript(innerId)+"').fileinput('enable');";
+             script+="$('#fileinput_"+StringEscapeUtils.escapeEcmaScript(id)+"').show();";
 
             printRadio(xb, radioId, "elements.field.upload.update",UPLOAD_MODIFY, false, script);
 
             if(!isRequired()) {
                 radioId = id + UPLOAD_DELETE;
                 script = "var inptxt = this.ownerDocument.getElementById('"
-                        + StringEscapeUtils.escapeJavaScript(innerId) + "');"
+                        + StringEscapeUtils.escapeEcmaScript(innerId) + "');"
                         + "inptxt.disabled=true;inptxt.value='';";
-                script+="$('#"+StringEscapeUtils.escapeJavaScript(innerId)+"').fileinput('disable');";
-                script+="$('#fileinput_"+StringEscapeUtils.escapeJavaScript(id)+"').hide();";
+                script+="$('#"+StringEscapeUtils.escapeEcmaScript(innerId)+"').fileinput('disable');";
+                script+="$('#fileinput_"+StringEscapeUtils.escapeEcmaScript(id)+"').hide();";
                 printRadio(xb, radioId, "elements.field.upload.delete",
                         UPLOAD_DELETE, false, script);
             }

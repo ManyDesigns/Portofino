@@ -6,7 +6,7 @@
 <jsp:useBean id="portofinoConfiguration" scope="application"
              type="org.apache.commons.configuration.Configuration"/>
 <jsp:useBean id="stopWatch" scope="request"
-             type="org.apache.commons.lang.time.StopWatch"/>
+             type="org.apache.commons.lang3.time.StopWatch"/>
 <footer>
     <div class="container">
         <div class="pull-right">

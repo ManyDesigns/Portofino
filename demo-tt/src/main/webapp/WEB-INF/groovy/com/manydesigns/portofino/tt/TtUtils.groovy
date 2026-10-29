@@ -37,8 +37,8 @@ import com.manydesigns.elements.xml.XhtmlBuffer
 import com.manydesigns.portofino.pageactions.activitystream.ActivityItem
 import com.sksamuel.diffpatch.DiffMatchPatch
 import com.sksamuel.diffpatch.DiffMatchPatch.Diff
-import org.apache.commons.lang.ObjectUtils
-import org.apache.commons.lang.StringUtils
+import org.apache.commons.lang3.ObjectUtils
+import org.apache.commons.lang3.StringUtils
 import org.apache.shiro.SecurityUtils
 import org.apache.shiro.subject.Subject
 import org.hibernate.Session

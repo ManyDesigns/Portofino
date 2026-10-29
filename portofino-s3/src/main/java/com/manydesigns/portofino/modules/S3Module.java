@@ -24,7 +24,7 @@ import com.manydesigns.elements.blobs.BlobManager;
 import com.manydesigns.elements.blobs.S3BlobManager;
 import com.manydesigns.portofino.di.Inject;
 import org.apache.commons.configuration.Configuration;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import jakarta.servlet.ServletContext;

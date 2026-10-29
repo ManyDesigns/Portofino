@@ -3,7 +3,7 @@
         %><%@ page import="com.manydesigns.portofino.modules.AdminModule"
         %><%@ page import="com.manydesigns.portofino.modules.ModuleRegistry"
         %><%@ page import="net.sourceforge.stripes.controller.ActionResolver"
-        %><%@ page import="org.apache.commons.lang.StringUtils"
+        %><%@ page import="org.apache.commons.lang3.StringUtils"
         %><%@ page import="com.manydesigns.elements.util.Util"
         %><%@ page import="com.manydesigns.portofino.PortofinoProperties"
         %><%@ page import="com.manydesigns.portofino.actions.admin.AdminAction"

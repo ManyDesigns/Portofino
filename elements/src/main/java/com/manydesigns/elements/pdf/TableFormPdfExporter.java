@@ -32,7 +32,7 @@ package com.manydesigns.elements.pdf;
 import com.manydesigns.elements.fields.Field;
 import com.manydesigns.elements.forms.TableForm;
 import com.manydesigns.elements.xml.XmlBuffer;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.fop.apps.FOPException;
 import org.apache.fop.apps.Fop;
 import org.apache.fop.apps.FopFactory;

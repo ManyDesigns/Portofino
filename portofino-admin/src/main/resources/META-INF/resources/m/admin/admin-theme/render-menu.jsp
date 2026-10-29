@@ -1,5 +1,5 @@
 <%@ page import="com.manydesigns.portofino.menu.*"
-%><%@ page import="org.apache.commons.lang.StringUtils"
+%><%@ page import="org.apache.commons.lang3.StringUtils"
 %><%@ taglib prefix="stripes" uri="http://stripes.sourceforge.net/stripes.tld"
 %><%@ taglib prefix="c" uri="jakarta.tags.core"
 %><%

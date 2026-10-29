@@ -26,7 +26,7 @@ import com.manydesigns.elements.Mode;
 import com.manydesigns.elements.annotations.Password;
 import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.xml.XhtmlBuffer;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import jakarta.servlet.http.HttpServletRequest;

@@ -23,8 +23,8 @@ package com.manydesigns.elements.util;
 import com.manydesigns.elements.ElementsThreadLocals;
 import com.manydesigns.elements.xml.XhtmlBuffer;
 import com.manydesigns.elements.xml.XhtmlFragment;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.text.StrTokenizer;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.StringTokenizer;
 import org.joda.time.DateTime;
 import org.joda.time.LocalDate;
 import org.joda.time.format.DateTimeFormatter;
@@ -207,7 +207,7 @@ public class Util {
 
 
     public static String[] matchStringArray(String text) {
-        StrTokenizer strTokenizer = StrTokenizer.getCSVInstance(text);
+        StringTokenizer strTokenizer = StringTokenizer.getCSVInstance(text);
         return strTokenizer.getTokenArray();
     }
 

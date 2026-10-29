@@ -2,7 +2,7 @@ package com.manydesigns.elements;
 
 import com.manydesigns.crypto.CryptoService;
 import com.manydesigns.elements.FieldEncrypter;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

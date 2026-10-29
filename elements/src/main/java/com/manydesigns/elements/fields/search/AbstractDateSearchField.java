@@ -26,8 +26,8 @@ import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.util.Util;
 import com.manydesigns.elements.xml.XhtmlBuffer;
 import org.apache.commons.configuration.Configuration;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
@@ -95,8 +95,8 @@ public abstract class AbstractDateSearchField extends RangeSearchField {
         //Must be before to avoid breaking Bootstrap input-group
         String js = MessageFormat.format(
                 "$(function() '{' setupDatePicker(''#{0}'', ''{1}''); '}');",
-                StringEscapeUtils.escapeJavaScript(id),
-                StringEscapeUtils.escapeJavaScript(datePattern));
+                StringEscapeUtils.escapeEcmaScript(id),
+                StringEscapeUtils.escapeEcmaScript(datePattern));
         xb.writeJavaScript(js);
         super.rangeEndToXhtml(xb, id, inputName, stringValue, label);
     }

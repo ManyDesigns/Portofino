@@ -23,7 +23,7 @@ package com.manydesigns.elements.messages;
 import com.manydesigns.elements.ElementsThreadLocals;
 import com.manydesigns.elements.xml.XhtmlBuffer;
 import com.manydesigns.elements.xml.XhtmlFragment;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,7 +54,7 @@ public class SessionMessages {
             LoggerFactory.getLogger(SessionMessages.class);
 
     public static void addInfoMessage(String msg) {
-        getInfoQueue().add(StringEscapeUtils.escapeXml(msg));
+        getInfoQueue().add(StringEscapeUtils.escapeXml10(msg));
     }
 
     public static void addInfoMessage(XhtmlFragment xml) {
@@ -64,7 +64,7 @@ public class SessionMessages {
     }
 
     public static void addWarningMessage(String msg) {
-        getWarningQueue().add(StringEscapeUtils.escapeXml(msg));
+        getWarningQueue().add(StringEscapeUtils.escapeXml10(msg));
     }
 
     public static void addWarningMessage(XhtmlFragment xml) {
@@ -74,7 +74,7 @@ public class SessionMessages {
     }
 
     public static void addErrorMessage(String msg) {
-        getErrorQueue().add(StringEscapeUtils.escapeXml(msg));
+        getErrorQueue().add(StringEscapeUtils.escapeXml10(msg));
     }
 
     public static void addErrorMessage(XhtmlFragment xml) {

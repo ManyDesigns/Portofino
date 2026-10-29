@@ -23,7 +23,7 @@ package com.manydesigns.portofino.chart;
 import com.manydesigns.elements.ElementsThreadLocals;
 import com.manydesigns.portofino.persistence.Persistence;
 import com.manydesigns.portofino.persistence.QueryUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Session;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.*;

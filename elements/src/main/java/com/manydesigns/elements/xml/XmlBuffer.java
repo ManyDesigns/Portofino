@@ -21,8 +21,8 @@
 
 package com.manydesigns.elements.xml;
 
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.text.StringEscapeUtils;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -317,7 +317,7 @@ public class XmlBuffer {
     }
 
     public String escape(String s) {
-        return StringEscapeUtils.escapeXml(s);
+        return StringEscapeUtils.escapeXml10(s);
     }
 
     public String[] getAllowedEmptyTags() {

@@ -1,7 +1,7 @@
 <%@ page import="com.manydesigns.portofino.breadcrumbs.BreadcrumbItem" %>
 <%@ page import="com.manydesigns.portofino.breadcrumbs.Breadcrumbs" %>
 <%@ page import="com.manydesigns.portofino.dispatcher.PageInstance" %>
-<%@ page import="org.apache.commons.lang.StringEscapeUtils" %>
+<%@ page import="org.apache.commons.text.StringEscapeUtils" %>
 <%@ page import="java.util.List" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java"
          pageEncoding="UTF-8" %><%@
@@ -105,6 +105,6 @@
             sb.append(current.getText());
             sb.append(" / ");
         }
-        return StringEscapeUtils.escapeJavaScript(sb.toString());
+        return StringEscapeUtils.escapeEcmaScript(sb.toString());
     }
 %>

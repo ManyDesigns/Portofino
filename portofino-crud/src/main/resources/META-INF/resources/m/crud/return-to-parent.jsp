@@ -3,7 +3,7 @@
 %><%@ taglib prefix="stripes" uri="http://stripes.sourceforge.net/stripes.tld"
 %><%@ page import="com.manydesigns.portofino.pageactions.crud.AbstractCrudAction"
 %><%@ page import="net.sourceforge.stripes.util.UrlBuilder"
-%><%@ page import="org.apache.commons.lang.StringUtils"
+%><%@ page import="org.apache.commons.lang3.StringUtils"
 %><%@ page contentType="text/html;charset=UTF-8" language="java"
 %><jsp:useBean id="actionBean" scope="request" type="com.manydesigns.portofino.pageactions.crud.AbstractCrudAction" />
 <c:if test="${not empty actionBean.object}">

@@ -14,8 +14,8 @@ import net.sourceforge.stripes.action.Before
 import net.sourceforge.stripes.action.ForwardResolution
 import net.sourceforge.stripes.action.RedirectResolution
 import net.sourceforge.stripes.action.Resolution
-import org.apache.commons.lang.StringEscapeUtils
-import org.apache.commons.lang.exception.ExceptionUtils
+import org.apache.commons.text.StringEscapeUtils
+import org.apache.commons.lang3.exception.ExceptionUtils
 import org.apache.shiro.SecurityUtils
 import org.hibernate.Session
 
@@ -77,7 +77,7 @@ class TicketActivityAction extends ActivityStreamAction {
             Session session = persistence.getSession("tt");
             Object principal = SecurityUtils.subject.principal;
             Date now = new Date();
-            String message = StringEscapeUtils.escapeHtml(comment);
+            String message = StringEscapeUtils.escapeHtml4(comment);
             TtUtils.addActivity(session,
                     principal,
                     now,

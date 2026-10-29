@@ -8,7 +8,7 @@
 %><%@ page import="com.manydesigns.portofino.security.AccessLevel"
 %><%@ page import="com.manydesigns.portofino.shiro.ShiroUtils"
 %><%@ page import="net.sourceforge.stripes.util.UrlBuilder"
-%><%@ page import="org.apache.commons.lang.StringUtils"
+%><%@ page import="org.apache.commons.lang3.StringUtils"
 %><%@ page import="org.apache.shiro.SecurityUtils"
 %><%@ page import="org.apache.shiro.subject.Subject"
 %><%@ page import="java.io.Serializable"

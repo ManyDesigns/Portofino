@@ -23,7 +23,7 @@ package com.manydesigns.elements.servlet;
 import net.sourceforge.stripes.mock.MockHttpSession;
 import net.sourceforge.stripes.mock.MockServletContext;
 import org.apache.commons.fileupload2.core.FileItem;
-import org.apache.commons.lang.ArrayUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.BufferedReader;

@@ -34,7 +34,7 @@ import com.manydesigns.elements.forms.TableForm;
 import jxl.Workbook;
 import jxl.WorkbookSettings;
 import jxl.write.*;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.io.OutputStream;

@@ -23,7 +23,7 @@ package com.manydesigns.portofino.actions.admin.tables.forms;
 import com.manydesigns.elements.annotations.*;
 import com.manydesigns.portofino.model.database.Table;
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author Paolo Predonzani     - paolo.predonzani@manydesigns.com

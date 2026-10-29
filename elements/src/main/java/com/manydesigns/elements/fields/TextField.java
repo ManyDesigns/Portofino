@@ -28,9 +28,9 @@ import com.manydesigns.elements.annotations.Status;
 import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.util.Util;
 import com.manydesigns.elements.xml.XhtmlBuffer;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -204,7 +204,7 @@ public class TextField extends AbstractTextField<String> {
         if(richText) {
             escapedText = stringValue;
         } else {
-            escapedText = StringEscapeUtils.escapeHtml(stringValue);
+            escapedText = StringEscapeUtils.escapeHtml4(stringValue);
         }
         return escapedText;
     }

@@ -28,10 +28,10 @@ import com.manydesigns.elements.options.SelectionModel;
 import com.manydesigns.elements.options.SelectionProvider;
 import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.xml.XhtmlBuffer;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.ObjectUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -257,8 +257,8 @@ public class SelectSearchField extends AbstractSearchField {
                 "$(''#{0}'').change(" +
                         "function() '{'" +
                         "updateSelectOptions(''{1}'', {2}, ''jsonSelectFieldSearchOptions''",
-                StringEscapeUtils.escapeJavaScript(id),
-                StringEscapeUtils.escapeJavaScript(selectionModel.getName()),
+                StringEscapeUtils.escapeEcmaScript(id),
+                StringEscapeUtils.escapeEcmaScript(selectionModel.getName()),
                 selectionModelIndex + 1));
         appendIds(sb);
         sb.append(");});");
@@ -417,8 +417,8 @@ public class SelectSearchField extends AbstractSearchField {
         StringBuilder sb = new StringBuilder();
         sb.append(MessageFormat.format(
                 "setupAutocomplete(''#{0}'', ''{1}'', {2}, ''jsonAutocompleteSearchOptions''",
-                StringEscapeUtils.escapeJavaScript(autocompleteId),
-                StringEscapeUtils.escapeJavaScript(selectionModel.getName()),
+                StringEscapeUtils.escapeEcmaScript(autocompleteId),
+                StringEscapeUtils.escapeEcmaScript(selectionModel.getName()),
                 selectionModelIndex));
         appendIds(sb);
         sb.append(");");
@@ -433,7 +433,7 @@ public class SelectSearchField extends AbstractSearchField {
         SelectSearchField currentField = rootField;
         while (currentField != null) {
             sb.append(MessageFormat.format(", ''#{0}''",
-                    StringEscapeUtils.escapeJavaScript(currentField.getId())));
+                    StringEscapeUtils.escapeEcmaScript(currentField.getId())));
             currentField = currentField.nextSelectField;
         }
     }

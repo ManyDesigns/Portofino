@@ -28,7 +28,7 @@ import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.util.Util;
 import com.manydesigns.elements.xml.XhtmlBuffer;
 import org.apache.commons.configuration.Configuration;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.jetbrains.annotations.NotNull;
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
@@ -174,8 +174,8 @@ public abstract class AbstractDateField<T> extends AbstractTextField<T> {
 
         String js = MessageFormat.format(
                 "$(function() '{' setupDatePicker(''#{0}'', ''{1}''); '}');",
-                StringEscapeUtils.escapeJavaScript(id),
-                StringEscapeUtils.escapeJavaScript(datePattern));
+                StringEscapeUtils.escapeEcmaScript(id),
+                StringEscapeUtils.escapeEcmaScript(datePattern));
         xb.writeJavaScript(js);
 
         if(mode.isBulk()) {

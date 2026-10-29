@@ -20,7 +20,7 @@
 
 package com.manydesigns.elements.reflection;
 
-import org.apache.commons.lang.ArrayUtils;
+import org.apache.commons.lang3.ArrayUtils;
 
 /*
 * @author Paolo Predonzani     - paolo.predonzani@manydesigns.com

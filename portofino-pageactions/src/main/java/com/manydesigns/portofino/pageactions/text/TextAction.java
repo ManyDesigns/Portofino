@@ -44,9 +44,9 @@ import com.manydesigns.portofino.security.SupportsPermissions;
 import net.sourceforge.stripes.action.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authz.annotation.RequiresAuthentication;
 import org.slf4j.Logger;
@@ -234,7 +234,7 @@ public class TextAction extends AbstractPageAction {
     }
 
     protected String processAttachmentUrls(String content) {
-        String baseUrl = StringEscapeUtils.escapeHtml(generateViewAttachmentUrl("").replace("?", "\\?"));
+        String baseUrl = StringEscapeUtils.escapeHtml4(generateViewAttachmentUrl("").replace("?", "\\?"));
         String patternString = "([^\\s\"]+)\\s*=\\s*\"\\s*" + baseUrl + "([^\"]+)\"";
         Pattern pattern = Pattern.compile(patternString, Pattern.CASE_INSENSITIVE);
         Matcher matcher = pattern.matcher(content);
@@ -328,7 +328,7 @@ public class TextAction extends AbstractPageAction {
 
             sb.append(content.substring(lastEnd, matcher.start()))
               .append(hrefAttribute).append("=\"")
-              .append(StringEscapeUtils.escapeHtml(generateViewAttachmentUrl(attachmentId)))
+              .append(StringEscapeUtils.escapeHtml4(generateViewAttachmentUrl(attachmentId)))
               .append("\"");
 
             lastEnd = matcher.end();

@@ -9,7 +9,7 @@
 <%@ page import="java.util.ArrayList" %>
 <%@ page import="java.util.Collections" %>
 <%@ page import="java.util.List" %>
-<%@ page import="org.apache.commons.lang.StringEscapeUtils" %>
+<%@ page import="org.apache.commons.text.StringEscapeUtils" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration.Configuration" />
 <jsp:useBean id="actionBean" scope="request" type="net.sourceforge.stripes.action.ActionBean" />
@@ -92,7 +92,7 @@
         }
         if (nextNavigationItem != null && level < maxLevel) {
             navigationItems = nextNavigationItem.getChildNavigationItems();
-            title = StringEscapeUtils.escapeXml(nextNavigationItem.getTitle());
+            title = StringEscapeUtils.escapeXml10(nextNavigationItem.getTitle());
         } else {
             navigationItems = Collections.EMPTY_LIST;
         }

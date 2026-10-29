@@ -10,7 +10,7 @@
 %><%@ tag import="com.manydesigns.portofino.modules.BaseModule"
 %><%@ tag import="net.sourceforge.stripes.action.ActionBean"
 %><%@ tag import="org.apache.commons.configuration.Configuration"
-%><%@ tag import="org.apache.commons.lang.StringUtils"
+%><%@ tag import="org.apache.commons.lang3.StringUtils"
 %><%@ tag import="org.apache.shiro.SecurityUtils"
 %><%@ tag import="org.apache.shiro.subject.Subject"
 %><%@ tag import="org.slf4j.Logger"

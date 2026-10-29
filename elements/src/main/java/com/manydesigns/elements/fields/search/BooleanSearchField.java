@@ -23,7 +23,7 @@ package com.manydesigns.elements.fields.search;
 import com.manydesigns.elements.fields.BooleanSearchValue;
 import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.xml.XhtmlBuffer;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import jakarta.servlet.http.HttpServletRequest;

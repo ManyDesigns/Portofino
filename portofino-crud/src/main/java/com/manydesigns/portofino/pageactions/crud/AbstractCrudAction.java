@@ -71,9 +71,9 @@ import net.sourceforge.stripes.controller.StripesRequestWrapper;
 import net.sourceforge.stripes.exception.StripesServletException;
 import net.sourceforge.stripes.util.UrlBuilder;
 import ognl.OgnlContext;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.shiro.SecurityUtils;
 import org.joda.time.DateTime;
 import org.json.JSONException;
@@ -525,7 +525,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction {
                 cleanText = Jsoup.clean(stringValue, whitelist);
             } catch (Throwable t) {
                 logger.error("Could not clean HTML, falling back to escaped text", t);
-                cleanText = StringEscapeUtils.escapeHtml(stringValue);
+                cleanText = StringEscapeUtils.escapeHtml4(stringValue);
             }
             propertyAccessor.set(object, cleanText);
         }

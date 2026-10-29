@@ -11,7 +11,7 @@ import com.manydesigns.portofino.persistence.QueryUtils
 import com.manydesigns.portofino.reflection.TableAccessor
 import com.manydesigns.portofino.shiro.google.GoogleToken
 import com.manydesigns.portofino.util.PkHelper
-import org.apache.commons.lang.StringUtils
+import org.apache.commons.lang3.StringUtils
 import org.apache.shiro.crypto.hash.DefaultHashService
 import org.apache.shiro.crypto.hash.HashService
 import org.apache.shiro.crypto.hash.format.HashFormat

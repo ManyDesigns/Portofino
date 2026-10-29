@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java"
          pageEncoding="UTF-8"
-%><%@ page import="org.apache.commons.lang.StringEscapeUtils"
+%><%@ page import="org.apache.commons.text.StringEscapeUtils"
 %>
 <%@ page import="com.manydesigns.portofino.logic.SecurityLogic" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core"
@@ -13,7 +13,7 @@
 /><stripes:layout-render name="/theme/templates/${actionBean.pageTemplate}/modal.jsp">
     <stripes:layout-component name="pageTitle">
         <fmt:message key="configure.page._">
-            <fmt:param value="<%= StringEscapeUtils.escapeHtml(actionBean.getPage().getTitle()) %>" />
+            <fmt:param value="<%= StringEscapeUtils.escapeHtml4(actionBean.getPage().getTitle()) %>" />
         </fmt:message>
     </stripes:layout-component>
     <stripes:layout-component name="pageBody">

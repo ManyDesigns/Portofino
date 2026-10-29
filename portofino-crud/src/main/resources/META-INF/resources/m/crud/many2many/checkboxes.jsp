@@ -3,7 +3,7 @@
 %><%@ page import="com.manydesigns.elements.xml.XhtmlBuffer"
 %><%@ page import="com.manydesigns.portofino.util.ShortNameUtils"
 %><%@ page import="com.manydesigns.portofino.util.PkHelper"
-%><%@ page import="org.apache.commons.lang.StringUtils"
+%><%@ page import="org.apache.commons.lang3.StringUtils"
 %><%@ page import="com.manydesigns.portofino.logic.SecurityLogic"
 %><%@ page import="org.apache.shiro.SecurityUtils"
 %><%@ page import="com.manydesigns.portofino.security.AccessLevel"

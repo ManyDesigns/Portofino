@@ -30,9 +30,9 @@ import com.manydesigns.elements.options.SelectionModel;
 import com.manydesigns.elements.options.SelectionProvider;
 import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.xml.XhtmlBuffer;
-import org.apache.commons.lang.ObjectUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
@@ -297,8 +297,8 @@ public class SelectField extends AbstractField<Object> {
         sb.append(MessageFormat.format(
                 "function popupCloseCallback_{0}(val) '{'" +
                         "if(val) updateSelectOptions(''{1}'', {2}, ''jsonSelectFieldOptions''",
-                StringEscapeUtils.escapeJavaScript(id),
-                StringEscapeUtils.escapeJavaScript(selectionModel.getName()),
+                StringEscapeUtils.escapeEcmaScript(id),
+                StringEscapeUtils.escapeEcmaScript(selectionModel.getName()),
                 selectionModelIndex));
         appendIds(sb);
         sb.append(");}");
@@ -351,8 +351,8 @@ public class SelectField extends AbstractField<Object> {
                 "$(''#{0}'').change(" +
                         "function() '{'" +
                         "updateSelectOptions(''{1}'', {2}, ''jsonSelectFieldOptions''",
-                StringEscapeUtils.escapeJavaScript(id),
-                StringEscapeUtils.escapeJavaScript(selectionModel.getName()),
+                StringEscapeUtils.escapeEcmaScript(id),
+                StringEscapeUtils.escapeEcmaScript(selectionModel.getName()),
                 selectionModelIndex + 1));
         appendIds(sb);
         sb.append(");});");
@@ -363,8 +363,8 @@ public class SelectField extends AbstractField<Object> {
         StringBuilder sb = new StringBuilder();
         sb.append(MessageFormat.format(
                 "setupAutocomplete(''#{0}'', ''{1}'', {2}, ''jsonAutocompleteOptions''",
-                StringEscapeUtils.escapeJavaScript(autocompleteId),
-                StringEscapeUtils.escapeJavaScript(selectionModel.getName()),
+                StringEscapeUtils.escapeEcmaScript(autocompleteId),
+                StringEscapeUtils.escapeEcmaScript(selectionModel.getName()),
                 selectionModelIndex));
         appendIds(sb);
         sb.append(");");
@@ -379,7 +379,7 @@ public class SelectField extends AbstractField<Object> {
         SelectField currentField = rootField;
         while (currentField != null) {
             sb.append(MessageFormat.format(", ''#{0}''",
-                    StringEscapeUtils.escapeJavaScript(currentField.getId())));
+                    StringEscapeUtils.escapeEcmaScript(currentField.getId())));
             currentField = currentField.nextSelectField;
         }
     }

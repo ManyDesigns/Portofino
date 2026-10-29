@@ -25,7 +25,7 @@ import com.manydesigns.elements.annotations.FieldSize;
 import com.manydesigns.elements.annotations.MaxLength;
 import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.xml.XhtmlBuffer;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /*
 * @author Paolo Predonzani     - paolo.predonzani@manydesigns.com

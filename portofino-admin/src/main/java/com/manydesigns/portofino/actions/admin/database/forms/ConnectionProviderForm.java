@@ -25,7 +25,7 @@ import com.manydesigns.elements.util.BootstrapSizes;
 import com.manydesigns.portofino.model.database.Database;
 import com.manydesigns.portofino.model.database.JdbcConnectionProvider;
 import com.manydesigns.portofino.model.database.JndiConnectionProvider;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Date;
 

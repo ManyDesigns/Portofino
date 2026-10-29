@@ -20,7 +20,7 @@
 
 package com.manydesigns.elements.reflection;
 
-import org.apache.commons.lang.ArrayUtils;
+import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.ArrayList;
 import java.util.List;

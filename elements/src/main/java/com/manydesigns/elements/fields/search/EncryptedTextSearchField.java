@@ -22,7 +22,7 @@ package com.manydesigns.elements.fields.search;
 
 import com.manydesigns.elements.FieldEncrypter;
 import com.manydesigns.elements.reflection.PropertyAccessor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
 
 /*

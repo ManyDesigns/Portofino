@@ -24,7 +24,7 @@ import com.manydesigns.portofino.model.database.ForeignKey;
 import com.manydesigns.portofino.model.database.ModelSelectionProvider;
 import com.manydesigns.portofino.pageactions.m2m.configuration.ManyToManyConfiguration;
 import com.manydesigns.portofino.pageactions.m2m.configuration.SelectionProviderReference;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author Paolo Predonzani     - paolo.predonzani@manydesigns.com

@@ -21,8 +21,8 @@
 
 package com.manydesigns.elements.xml;
 
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -378,10 +378,10 @@ public class XhtmlBuffer extends XmlBuffer implements XhtmlFragment {
         if (disabled)
             addAttribute("disabled", "disabled");
         closeElement("input");
-        String script = "$('#"+StringEscapeUtils.escapeJavaScript(id)+"').fileinput({'showUpload':false, 'previewFileType':'text' , 'browseLabel':'' , 'removeLabel':''}); ";
+        String script = "$('#"+StringEscapeUtils.escapeEcmaScript(id)+"').fileinput({'showUpload':false, 'previewFileType':'text' , 'browseLabel':'' , 'removeLabel':''}); ";
 
         if (disabled)
-            script+="$('#"+StringEscapeUtils.escapeJavaScript(id)+"').fileinput('disable');";
+            script+="$('#"+StringEscapeUtils.escapeEcmaScript(id)+"').fileinput('disable');";
 
          writeJavaScript(script);
 
@@ -431,7 +431,7 @@ public class XhtmlBuffer extends XmlBuffer implements XhtmlFragment {
 
     @Override
     public String escape(String s) {
-        return StringEscapeUtils.escapeHtml(s);
+        return StringEscapeUtils.escapeHtml4(s);
     }
 
 

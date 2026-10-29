@@ -26,7 +26,7 @@ import com.manydesigns.elements.annotations.InputName;
 import com.manydesigns.elements.annotations.Required;
 import com.manydesigns.elements.fields.FieldUtils;
 import com.manydesigns.elements.reflection.PropertyAccessor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

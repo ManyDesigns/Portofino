@@ -30,8 +30,8 @@ import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.text.TextFormat;
 import com.manydesigns.elements.util.RandomUtil;
 import com.manydesigns.elements.xml.XhtmlBuffer;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -132,7 +132,7 @@ public class TableForm implements Element {
             xb.addAttribute("class", "form-control-static");
             if(column.headerTextFormat != null) {
                 Map<String, Object> formatParameters = new HashMap<String, Object>();
-                formatParameters.put("label", StringEscapeUtils.escapeHtml(column.getActualLabel()));
+                formatParameters.put("label", StringEscapeUtils.escapeHtml4(column.getActualLabel()));
                 formatParameters.put("property", property);
                 xb.writeNoHtmlEscape(column.headerTextFormat.format(formatParameters));
             } else {

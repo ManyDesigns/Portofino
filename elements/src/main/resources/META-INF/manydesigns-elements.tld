@@ -95,12 +95,12 @@
     </function>
     <function>
         <name>abbreviate</name>
-        <function-class>org.apache.commons.lang.StringUtils</function-class>
+        <function-class>org.apache.commons.lang3.StringUtils</function-class>
         <function-signature>java.lang.String abbreviate(java.lang.String,int)</function-signature>
     </function>
     <function>
         <name>abbreviateMiddle</name>
-        <function-class>org.apache.commons.lang.StringUtils</function-class>
+        <function-class>org.apache.commons.lang3.StringUtils</function-class>
         <function-signature>java.lang.String abbreviateMiddle(java.lang.String,java.lang.String,int)</function-signature>
     </function>
     <function>
