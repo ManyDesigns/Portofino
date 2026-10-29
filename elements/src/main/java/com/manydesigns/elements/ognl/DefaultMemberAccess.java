@@ -31,6 +31,7 @@
 package com.manydesigns.elements.ognl;
 
 import ognl.MemberAccess;
+import ognl.OgnlContext;
 
 import java.lang.reflect.*;
 import java.util.*;
@@ -105,7 +106,7 @@ public class DefaultMemberAccess implements MemberAccess
     /*===================================================================
         MemberAccess interface
       ===================================================================*/
-    public Object setup(Map context, Object target, Member member, String propertyName)
+    public Object setup(OgnlContext context, Object target, Member member, String propertyName)
     {
         Object      result = null;
 
@@ -120,7 +121,7 @@ public class DefaultMemberAccess implements MemberAccess
         return result;
     }
 
-    public void restore(Map context, Object target, Member member, String propertyName, Object state)
+    public void restore(OgnlContext context, Object target, Member member, String propertyName, Object state)
     {
         if (state != null) {
             ((AccessibleObject)member).setAccessible(((Boolean)state).booleanValue());
@@ -131,7 +132,7 @@ public class DefaultMemberAccess implements MemberAccess
      Returns true if the given member is accessible or can be made accessible
      by this object.
      */
-    public boolean isAccessible(Map context, Object target, Member member, String propertyName)
+    public boolean isAccessible(OgnlContext context, Object target, Member member, String propertyName)
     {
         int         modifiers = member.getModifiers();
         boolean     result = Modifier.isPublic(modifiers);

@@ -77,8 +77,12 @@ public class OgnlUtils {
         try {
             if (ognlContext == null) {
                 result = Ognl.getValue(parsedExpression, root);
+            } else if (ognlContext instanceof OgnlContext) {
+                result = Ognl.getValue(parsedExpression, (OgnlContext) ognlContext, root);
             } else {
-                result = Ognl.getValue(parsedExpression, ognlContext, root);
+                //OGNL 3.4 no longer accepts a plain Map as context
+                OgnlContext context = Ognl.createDefaultContext(root, (Map<String, Object>) ognlContext);
+                result = Ognl.getValue(parsedExpression, context, root);
             }
         } catch (OgnlException e) {
             result = null;

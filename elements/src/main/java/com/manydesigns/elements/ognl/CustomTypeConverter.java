@@ -20,6 +20,7 @@
 
 package com.manydesigns.elements.ognl;
 
+import ognl.OgnlContext;
 import ognl.TypeConverter;
 import org.joda.time.DateTime;
 
@@ -27,7 +28,6 @@ import java.lang.reflect.Member;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.Date;
-import java.util.Map;
 
 /*
 * @author Paolo Predonzani     - paolo.predonzani@manydesigns.com
@@ -44,8 +44,8 @@ public class CustomTypeConverter implements TypeConverter {
         this.conv = conv;
     }
 
-    public Object convertValue(Map context, Object target, Member member,
-            String propertyName, Object value, Class toType) {
+    public Object convertValue(OgnlContext context, Object target, Member member,
+            String propertyName, Object value, Class<?> toType) {
         if ((toType == Boolean.class || toType == Boolean.TYPE) && (value instanceof String)) {
             String thisValue = (String) value;
             return Boolean.valueOf(thisValue);
@@ -85,7 +85,7 @@ public class CustomTypeConverter implements TypeConverter {
                 return new DateTime(((Date) value).getTime());
             }
         } else if (toType.isEnum() && value instanceof String){
-            return Enum.valueOf(toType, (String) value);
+            return Enum.valueOf((Class) toType, (String) value);
         } else if (toType == Class.class && value instanceof String) {
             try {
                 return Class.forName((String) value);
@@ -96,7 +96,7 @@ public class CustomTypeConverter implements TypeConverter {
         return conv.convertValue(context, target, member, propertyName, value, toType);
     }
 
-    private Object throwFailedConversion(Object value, Class toType, Exception e) {
+    private Object throwFailedConversion(Object value, Class<?> toType, Exception e) {
         throw new IllegalArgumentException("Unable to convert type " + value.getClass().getName() + " of " + value + " to type of " + toType.getName(), e);
     }
 }
