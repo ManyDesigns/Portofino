@@ -18,6 +18,10 @@ framework, Twitter Bootstrap, Jersey JAX-RS.
 The home of Portofino is http://portofino.manydesigns.com. There you can find the documentation, pointers to community
 resources (forums, wiki, issue tracker), commercial support.
 
+## Upgrading ##
+
+To upgrade an application from Portofino 4.2 to 4.3, see [MIGRATION-4.3.md](MIGRATION-4.3.md).
+
 ## Installation ##
 
 The official compiled distribution is hosted on SourceForge: http://sourceforge.net/projects/portofino

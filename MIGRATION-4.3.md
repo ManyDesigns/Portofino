@@ -1,0 +1,204 @@
+# Migrating to Portofino 4.3 #
+
+Portofino 4.3 is a maintenance release focused on security: it removes end-of-life libraries with known
+vulnerabilities that have no fixed version (Commons Configuration 1.x, Commons Lang 2, Ehcache 2) and upgrades the
+other dependencies. With 4.3.0 the runtime classpath has no known vulnerabilities (OSV database, October 2026).
+
+Most applications only need to change some imports. This guide lists every incompatible change from 4.2.13, how to
+find the affected code in an application and how to fix it.
+
+Requirements are unchanged: Java 17 and a Jakarta EE 10 servlet container (e.g. Tomcat 10.1).
+
+## Quick checklist ##
+
+1. Update `portofino.version` in the application's pom.xml to 4.3.0.
+2. Search the application (Java, Groovy, JSP, tag files) for the old packages and fix them as described below:
+
+        grep -rnE "org\.apache\.commons\.(configuration|lang)\.|net\.sf\.ehcache|EHCACHE_MANAGER|javax\.validation" src/
+
+3. If the application has custom OGNL `MemberAccess`/`TypeConverter` implementations, or uses commons-fileupload
+   directly, see the corresponding sections.
+4. Make sure `jcl-over-slf4j` is still among the application's dependencies (it is in the archetype).
+5. Start the application and open every page at least once: Groovy page actions and JSPs are compiled when they are
+   first used, so a missed import only shows up at that point.
+
+## Commons Configuration 1.x -> Commons Configuration 2 ##
+
+The configuration (`portofino.properties`, `portofino-local.properties`, `elements.properties`, the module
+configurations injected with `@Inject(BaseModule.PORTOFINO_CONFIGURATION)`, etc.) is now an
+`org.apache.commons.configuration2.Configuration`.
+
+The methods applications normally use (`getString`, `getBoolean`, `getInt`, `getStringArray`, `getList`,
+`containsKey`, `getKeys`, `setProperty`, ...) have the same names and behaviour, so in most cases only the imports
+change. Groovy code that doesn't declare the type (`def configuration = ...`) keeps working unchanged.
+
+### Package changes ###
+
+| 4.2 | 4.3 |
+|-----|-----|
+| `org.apache.commons.configuration.Configuration` | `org.apache.commons.configuration2.Configuration` |
+| `org.apache.commons.configuration.CompositeConfiguration` | `org.apache.commons.configuration2.CompositeConfiguration` |
+| `org.apache.commons.configuration.PropertiesConfiguration` | `com.manydesigns.elements.configuration.FilePropertiesConfiguration` (see below) |
+| `org.apache.commons.configuration.ConfigurationException` | `org.apache.commons.configuration2.ex.ConfigurationException` |
+| `org.apache.commons.configuration.ConversionException` | `org.apache.commons.configuration2.ex.ConversionException` |
+| `org.apache.commons.configuration.FileConfiguration` | removed, use `FilePropertiesConfiguration` |
+| `org.apache.commons.configuration.reloading.FileChangedReloadingStrategy` | removed, use `FilePropertiesConfiguration.setAutoReload(true)` |
+| `org.apache.commons.configuration.interpol.ConfigurationInterpolator` | `org.apache.commons.configuration2.interpol.ConfigurationInterpolator` |
+
+Note that a wildcard import `org.apache.commons.configuration2.*` does not include `ConfigurationException` any
+more, which moved to the `ex` subpackage.
+
+### Loading and saving configuration files ###
+
+Commons Configuration 2 no longer has file-based configurations that can save themselves. Portofino provides
+`com.manydesigns.elements.configuration.FilePropertiesConfiguration`, a `PropertiesConfiguration` bound to its file:
+
+```java
+// 4.2
+PropertiesConfiguration configuration = new PropertiesConfiguration(file);
+configuration.setProperty("key", "value");
+configuration.save();
+
+// 4.3
+FilePropertiesConfiguration configuration = new FilePropertiesConfiguration(file);
+configuration.setProperty("key", "value");
+configuration.save();
+```
+
+It keeps the defaults of Commons Configuration 1.x, so existing files are read in the same way:
+
+- values are split into lists on commas (`list = a, b, c`; `\,` escapes a comma);
+- files are read and written as ISO-8859-1, with `\uXXXX` escapes for other characters;
+- a missing file gives an empty configuration, and `save()` creates it.
+
+The constructors accept a `File`, a `URL` or a file name, which is also searched in the classpath.
+
+`CommonsConfigurationUtils.save(configuration)` still saves the Portofino configuration; when a
+`portofino-local.properties` is present, changes are saved to it only, as before.
+`CommonsConfigurationUtils.getWritableFileConfiguration()` now returns a `FilePropertiesConfiguration` instead of a
+`FileConfiguration`.
+
+Files saved by 4.3 may escape backslashes differently from 4.2 (e.g. `x\\, y` instead of `x\, y`); the values read
+back are the same.
+
+### Composite configurations ###
+
+To combine configurations with the same comma-splitting behaviour, create the composite with
+`CommonsConfigurationUtils.newCompositeConfiguration()` instead of `new CompositeConfiguration()`.
+
+### Variables (`${...}`) ###
+
+Interpolation works as before (`${other.key}`, `${sys:...}`, `${env:...}`, `${serverInfo:realPath}` in
+`portofino.properties`), but Commons Configuration 2 has no global lookups:
+
+- `ConfigurationInterpolator.registerGlobalLookup(prefix, lookup)` no longer exists. Register lookups on each
+  configuration with `CommonsConfigurationUtils.registerLookup(configuration, prefix, lookup)`, which also handles
+  the children of a composite configuration.
+- `PortofinoListener.setupCommonsConfiguration()` is now `setupCommonsConfiguration(Configuration)` and is called
+  on the loaded configuration. Override it to add custom lookups.
+- `BeanLookup` now implements `org.apache.commons.configuration2.interpol.Lookup` instead of extending Commons Lang's
+  `StrLookup`.
+
+Commons Configuration 2 disables the `script`, `dns` and `url` lookups by default, so configuration files cannot
+run scripts or open network connections through variables.
+
+### Reloading ###
+
+Resource bundles (`portofino-messages*.properties`) are still reloaded automatically when they change. To get the
+same behaviour on another configuration, replace `FileChangedReloadingStrategy` with
+`FilePropertiesConfiguration.setAutoReload(true)` (or `setAutoReload(delayInMillis)`).
+
+### Logging ###
+
+Like 1.x, Commons Configuration 2 logs through the commons-logging API. Portofino excludes commons-logging, so the
+application must provide `org.slf4j:jcl-over-slf4j`, as the archetype already does. Without it, the application fails
+at startup with `NoClassDefFoundError: org/apache/commons/logging/Log`.
+
+## Commons Lang 2 -> Commons Lang 3 and Commons Text ##
+
+Commons Lang 2 is no longer on the classpath. Replace `org.apache.commons.lang.` with `org.apache.commons.lang3.`
+(classes such as `StringUtils`, `ArrayUtils`, `ObjectUtils`, `BooleanUtils`, `ExceptionUtils`, `ToStringBuilder`,
+`StopWatch`, `FastDateFormat`, `SerializationUtils` have the same names and methods) with these exceptions:
+
+| 4.2 (Commons Lang 2) | 4.3 |
+|----------------------|-----|
+| `org.apache.commons.lang.StringEscapeUtils` | `org.apache.commons.text.StringEscapeUtils` |
+| `StringEscapeUtils.escapeHtml(s)` | `StringEscapeUtils.escapeHtml4(s)` |
+| `StringEscapeUtils.unescapeHtml(s)` | `StringEscapeUtils.unescapeHtml4(s)` |
+| `StringEscapeUtils.escapeJavaScript(s)` | `StringEscapeUtils.escapeEcmaScript(s)` |
+| `StringEscapeUtils.escapeXml(s)` | `StringEscapeUtils.escapeXml10(s)` (non-ASCII characters are no longer turned into entities; pages are UTF-8) |
+| `StringEscapeUtils.escapeSql(s)` | removed: use query parameters |
+| `org.apache.commons.lang.text.StrSubstitutor` | `org.apache.commons.text.StringSubstitutor` |
+| `org.apache.commons.lang.text.StrLookup` | `org.apache.commons.text.lookup.StringLookup`, or `org.apache.commons.configuration2.interpol.Lookup` for configuration variables |
+| `org.apache.commons.lang.text.StrTokenizer` | `org.apache.commons.text.StringTokenizer` |
+| `org.apache.commons.lang.RandomStringUtils` | `RandomStringUtils.secure()` (Commons Lang 3), or `RandomUtil.createRandomId()` |
+
+Pay attention to the `StringEscapeUtils` methods in JSPs and Groovy code: they protect pages from cross-site
+scripting, and a wrong replacement compiles but may leave a page unescaped. In JSPs, also update the page directives
+(`<%@ page import="org.apache.commons.lang.StringUtils" %>`) and `jsp:useBean` types (e.g. the
+`org.apache.commons.lang.time.StopWatch` in `theme/footer.jsp`).
+
+The `elements` tag library functions (`abbreviate`, `abbreviateMiddle`) and the configuration functions now refer to
+the new classes; JSPs using them through the taglib don't need changes.
+
+## Ehcache removed ##
+
+Ehcache 2 is end-of-life and its jar contains old, vulnerable copies of Jetty and Jackson. Portofino didn't use it:
+it only created a cache manager for applications.
+
+- The servlet context attribute `portofino.ehcache.manager` (`PageactionsModule.EHCACHE_MANAGER`) no longer exists.
+- `ehcache.xml` was removed from the archetype.
+
+Applications that used it must declare their own cache library (e.g. Caffeine or Ehcache 3) and create the cache in
+their own module or startup code.
+
+## Hibernate Validator removed ##
+
+`portofino-jersey` declared hibernate-validator 5.0.1, which implements the old `javax.validation` API and was never
+used by Jersey 3. It was removed together with `javax.validation:validation-api`. Applications that use Bean
+Validation must declare a Jakarta implementation (hibernate-validator 8 or later) and, for REST resources,
+`org.glassfish.jersey.ext:jersey-bean-validation`.
+
+## OGNL 3.4 ##
+
+OGNL was upgraded from 3.2 to 3.4. Expressions (guards, `%{...}` formats, `@Guard(test = ...)`, etc.) work as
+before. Only custom extensions of OGNL are affected:
+
+- `ognl.MemberAccess` and `ognl.TypeConverter` methods now take an `OgnlContext` instead of a `Map`
+  (`setup`, `restore`, `isAccessible`, `convertValue`).
+- `Ognl.getValue(tree, Map, root)` was removed; use an `OgnlContext` (e.g. `ElementsThreadLocals.getOgnlContext()`).
+  `OgnlUtils.getValueQuietly()` still accepts a plain `Map`.
+
+## Commons FileUpload 2.0.0-M5 ##
+
+Only relevant for code using commons-fileupload directly: `setSizeMax()` and `setFileSizeMax()` were renamed to
+`setMaxSize()` and `setMaxFileSize()`.
+
+## Other changes ##
+
+- `RandomUtil.createRandomId()` now uses `SecureRandom`. The ids keep the same length and alphabet, but they can no
+  longer be predicted, which matters because the `Security.groovy` templates use them as password reset and
+  registration tokens. Applications with their own token generation should use `SecureRandom` too.
+- `portofino-base` declares the Jakarta JSTL API (`jakarta.servlet.jsp.jstl-api`), which the GlassFish JSTL
+  implementation doesn't bring transitively.
+
+## Library versions ##
+
+| Library | 4.2.13 | 4.3.0 |
+|---------|--------|-------|
+| Commons Configuration | 1.10 | 2.15.1 (`commons-configuration2`) |
+| Commons Lang | 2.6 | 3.21.0 (`commons-lang3`) |
+| Commons Text | - | 1.15.0 |
+| Commons IO | 2.15.1 | 2.22.0 |
+| Commons BeanUtils | 1.10.1 | 1.11.0 |
+| Commons FileUpload 2 | 2.0.0-M2 | 2.0.0-M5 |
+| Ehcache | 2.10.5 | removed |
+| Hibernate Validator | 5.0.1.Final | removed |
+| OGNL | 3.2.21 | 3.4.17 |
+| Jackson | 2.15.3 | 2.22.4 |
+| Apache Shiro | 2.0.4 | 2.2.1 |
+| c3p0 | 0.9.5.5 | 0.14.2 |
+| jsoup | 1.18.3 | 1.23.2 |
+| Guava | 33.0.0-jre | 33.7.2-jre |
+| Jakarta Mail | 2.0.1 | 2.0.2 |
+| Logback | 1.3.15 | 1.5.38 |
