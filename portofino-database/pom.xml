@@ -80,7 +80,7 @@
         <dependency>
             <groupId>com.mchange</groupId>
             <artifactId>c3p0</artifactId>
-            <version>0.9.5.5</version>
+            <version>${c3p0.version}</version>
         </dependency>
         <dependency>
             <groupId>org.liquibase</groupId>
@@ -96,7 +96,7 @@
         <dependency>
             <groupId>com.opencsv</groupId>
             <artifactId>opencsv</artifactId>
-            <version>5.11</version>
+            <version>5.11.2</version>
             <exclusions>
                 <exclusion>
                     <groupId>commons-beanutils</groupId>
