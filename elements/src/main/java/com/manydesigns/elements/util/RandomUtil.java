@@ -20,11 +20,11 @@
 
 package com.manydesigns.elements.util;
 
-import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.security.SecureRandom;
 import java.text.MessageFormat;
 
 /*
@@ -38,6 +38,11 @@ public class RandomUtil {
             "Copyright (C) 2005-2025 ManyDesigns srl";
 
     public final static int RANDOM_CODE_LENGTH = 25;
+
+    protected static final String RANDOM_ID_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
+
+    //Random ids are also used as one-time tokens (e.g. password reset), so they must not be predictable
+    protected static final SecureRandom secureRandom = new SecureRandom();
 
     public final static Logger logger =
             LoggerFactory.getLogger(RandomUtil.class);
@@ -57,7 +62,11 @@ public class RandomUtil {
     }
 
     public static String createRandomId(int length) {
-        return RandomStringUtils.random(length, "abcdefghijklmnopqrstuvwxyz0123456789");
+        char[] result = new char[length];
+        for (int i = 0; i < length; i++) {
+            result[i] = RANDOM_ID_CHARACTERS.charAt(secureRandom.nextInt(RANDOM_ID_CHARACTERS.length()));
+        }
+        return new String(result);
     }
 
     public static File getTempCodeFile(String fileNameFormat,
