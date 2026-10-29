@@ -5,7 +5,7 @@
 %><%@ page import="com.manydesigns.portofino.PortofinoProperties"
    %><%@ page import="org.apache.commons.lang3.StringUtils"
 %><%@ page contentType="text/html;charset=UTF-8" language="java" pageEncoding="UTF-8"
-%><jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration.Configuration"/><%--
+%><jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration2.Configuration"/><%--
 
     This is only an example. You should customize your head.jsp depending on the installed modules.
 

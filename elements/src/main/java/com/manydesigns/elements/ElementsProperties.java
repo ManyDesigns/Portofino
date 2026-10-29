@@ -20,9 +20,10 @@
 
 package com.manydesigns.elements;
 
-import org.apache.commons.configuration.CompositeConfiguration;
-import org.apache.commons.configuration.Configuration;
-import org.apache.commons.configuration.PropertiesConfiguration;
+import com.manydesigns.elements.configuration.CommonsConfigurationUtils;
+import com.manydesigns.elements.configuration.FilePropertiesConfiguration;
+import org.apache.commons.configuration2.CompositeConfiguration;
+import org.apache.commons.configuration2.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -77,7 +78,7 @@ public final class ElementsProperties {
             LoggerFactory.getLogger(ElementsProperties.class);
 
     static {
-        configuration = new CompositeConfiguration();
+        configuration = CommonsConfigurationUtils.newCompositeConfiguration();
         addConfiguration(CUSTOM_PROPERTIES_RESOURCE);
         addConfiguration(PROPERTIES_RESOURCE);
     }
@@ -85,7 +86,7 @@ public final class ElementsProperties {
     public static void addConfiguration(String resource) {
         try {
             configuration.addConfiguration(
-                    new PropertiesConfiguration(resource));
+                    new FilePropertiesConfiguration(resource));
         } catch (Exception e) {
             logger.warn(String.format(
                     "Error loading properties from: %s", resource), e);

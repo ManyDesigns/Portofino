@@ -2,7 +2,7 @@
 %><%@ page import="com.manydesigns.elements.ElementsThreadLocals"
 %><%@ page import="com.manydesigns.portofino.PortofinoProperties"
 %><%@ page import="com.manydesigns.portofino.modules.BaseModule" %>
-<%@ page import="org.apache.commons.configuration.Configuration" %>
+<%@ page import="org.apache.commons.configuration2.Configuration" %>
 <%@ page import="org.slf4j.LoggerFactory" %><%
     ServletContext servletContext = ElementsThreadLocals.getServletContext();
     Configuration configuration =

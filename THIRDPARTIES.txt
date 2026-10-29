@@ -105,8 +105,8 @@ File: commons-collections-3.2.2.jar
 License: Apache License v2
 
 Commons Configuration
-Site: http://commons.apache.org/configuration/
-File: commons-configuration-1.10.jar
+Site: https://commons.apache.org/configuration/
+File: commons-configuration2-2.15.1.jar
 License: Apache License v2
 
 Commons DbUtils
@@ -130,8 +130,13 @@ File: commons-io-2.0.1.jar
 License: Apache License v2
 
 Commons Lang
-Site: http://commons.apache.org/lang/
-File: commons-lang-2.5.jar
+Site: https://commons.apache.org/lang/
+File: commons-lang3-3.21.0.jar
+License: Apache License v2
+
+Commons Text
+Site: https://commons.apache.org/text/
+File: commons-text-1.15.0.jar
 License: Apache License v2
 
 dom4j

@@ -10,7 +10,7 @@
 <%@ page import="java.util.Collections" %>
 <%@ page import="java.util.List" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration.Configuration" />
+<jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration2.Configuration" />
 <jsp:useBean id="actionBean" scope="request" type="net.sourceforge.stripes.action.ActionBean" />
 
 <%

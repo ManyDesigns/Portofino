@@ -65,7 +65,7 @@ import java.util.Set;
 public class HibernateConfig {
 
     protected final ConnectionProvider connectionProvider;
-    protected final org.apache.commons.configuration.Configuration portofinoConfiguration;
+    protected final org.apache.commons.configuration2.Configuration portofinoConfiguration;
     private static final boolean LAZY = true;
     public static final Logger logger =
             LoggerFactory.getLogger(HibernateConfig.class);
@@ -75,7 +75,7 @@ public class HibernateConfig {
     private String falseString = "F";
 
     public HibernateConfig(ConnectionProvider connectionProvider,
-                           org.apache.commons.configuration.Configuration portofinoConfiguration) {
+                           org.apache.commons.configuration2.Configuration portofinoConfiguration) {
         this.connectionProvider = connectionProvider;
         this.portofinoConfiguration = portofinoConfiguration;
     }

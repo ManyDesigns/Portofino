@@ -24,7 +24,7 @@ import com.manydesigns.portofino.model.database.platforms.DatabasePlatformsRegis
 import com.manydesigns.portofino.di.Inject;
 import com.manydesigns.portofino.di.Injections;
 import com.manydesigns.portofino.persistence.Persistence;
-import org.apache.commons.configuration.Configuration;
+import org.apache.commons.configuration2.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

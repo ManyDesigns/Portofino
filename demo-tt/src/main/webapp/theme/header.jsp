@@ -13,7 +13,7 @@
 %><%@ taglib prefix="mde" uri="/manydesigns-elements"%>
 <%@ taglib tagdir="/WEB-INF/tags" prefix="portofino"%>
 <jsp:useBean id="portofinoConfiguration" scope="application"
-             type="org.apache.commons.configuration.Configuration"/>
+             type="org.apache.commons.configuration2.Configuration"/>
 <jsp:useBean id="actionBean" scope="request" type="com.manydesigns.portofino.stripes.AbstractActionBean"/>
 <fmt:setLocale value="${pageContext.request.locale}"/>
 <header class="navbar navbar-inverse navbar-static-top">

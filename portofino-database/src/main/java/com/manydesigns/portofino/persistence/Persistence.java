@@ -41,7 +41,7 @@ import liquibase.database.DatabaseFactory;
 import liquibase.database.jvm.JdbcConnection;
 import liquibase.resource.FileSystemResourceAccessor;
 import liquibase.resource.ResourceAccessor;
-import org.apache.commons.configuration.ConfigurationException;
+import org.apache.commons.configuration2.ex.ConfigurationException;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -95,7 +95,7 @@ public class Persistence {
     protected final File appDir;
     protected final File appDbsDir;
     protected final File appModelFile;
-    protected final org.apache.commons.configuration.Configuration configuration;
+    protected final org.apache.commons.configuration2.Configuration configuration;
 
     @Inject(BaseModule.CACHE_RESET_LISTENER_REGISTRY)
     public CacheResetListenerRegistry cacheResetListenerRegistry;
@@ -112,7 +112,7 @@ public class Persistence {
     //**************************************************************************
 
     public Persistence(
-            File appDir, org.apache.commons.configuration.Configuration configuration,
+            File appDir, org.apache.commons.configuration2.Configuration configuration,
             DatabasePlatformsRegistry databasePlatformsRegistry) {
         this.appDir = appDir;
         this.configuration = configuration;
@@ -364,11 +364,11 @@ public class Persistence {
         return null;
     }
 
-    public org.apache.commons.configuration.Configuration getPortofinoProperties() {
+    public org.apache.commons.configuration2.Configuration getPortofinoProperties() {
         return configuration;
     }
 
-    public org.apache.commons.configuration.Configuration getConfiguration() {
+    public org.apache.commons.configuration2.Configuration getConfiguration() {
         return configuration;
     }
 

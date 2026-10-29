@@ -20,7 +20,7 @@
 
 package com.manydesigns.elements.reflection;
 
-import org.apache.commons.configuration.Configuration;
+import org.apache.commons.configuration2.Configuration;
 
 import java.lang.annotation.Annotation;
 import java.util.*;

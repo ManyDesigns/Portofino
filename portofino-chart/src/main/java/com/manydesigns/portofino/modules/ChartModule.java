@@ -24,7 +24,7 @@ import com.manydesigns.portofino.di.Inject;
 import com.manydesigns.portofino.pageactions.chart.chartjs.ChartJsAction;
 import com.manydesigns.portofino.pageactions.chart.jfreechart.JFreeChartAction;
 import com.manydesigns.portofino.pageactions.registry.PageActionRegistry;
-import org.apache.commons.configuration.Configuration;
+import org.apache.commons.configuration2.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -47,7 +47,7 @@ import com.manydesigns.portofino.pageactions.activitystream.ActivityItem
 import com.manydesigns.portofino.persistence.Persistence
 import jakarta.servlet.RequestDispatcher
 import jakarta.servlet.ServletContext
-import org.apache.commons.configuration.Configuration
+import org.apache.commons.configuration2.Configuration
 import org.hibernate.Criteria
 import org.hibernate.Session
 import org.hibernate.criterion.Restrictions

@@ -8,7 +8,7 @@
 %><%@ taglib prefix="mde" uri="/manydesigns-elements"
 %><%@ taglib tagdir="/WEB-INF/tags" prefix="portofino"
 %><stripes:url var="profileUrl" value="/actions/profile"/>
-<jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration.Configuration"/>
+<jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration2.Configuration"/>
 <jsp:useBean id="actionBean" scope="request" type="com.manydesigns.portofino.stripes.AbstractActionBean"/>
 <fmt:setLocale value="${pageContext.request.locale}"/>
 <header class="navbar navbar-inverse navbar-static-top">

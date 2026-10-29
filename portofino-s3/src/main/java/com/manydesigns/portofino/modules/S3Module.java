@@ -23,7 +23,7 @@ package com.manydesigns.portofino.modules;
 import com.manydesigns.elements.blobs.BlobManager;
 import com.manydesigns.elements.blobs.S3BlobManager;
 import com.manydesigns.portofino.di.Inject;
-import org.apache.commons.configuration.Configuration;
+import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

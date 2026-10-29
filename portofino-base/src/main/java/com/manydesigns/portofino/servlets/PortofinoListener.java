@@ -27,6 +27,8 @@ import com.manydesigns.elements.blobs.BlobManager;
 import com.manydesigns.elements.blobs.SimpleBlobManager;
 import com.manydesigns.elements.blobs.HierarchicalBlobManager;
 import com.manydesigns.elements.configuration.BeanLookup;
+import com.manydesigns.elements.configuration.CommonsConfigurationUtils;
+import com.manydesigns.elements.configuration.FilePropertiesConfiguration;
 import com.manydesigns.elements.servlet.AttributeMap;
 import com.manydesigns.elements.servlet.ElementsFilter;
 import com.manydesigns.elements.util.ElementsFileUtils;
@@ -38,9 +40,9 @@ import com.manydesigns.portofino.modules.ModuleRegistry;
 import com.manydesigns.portofino.scripting.ScriptingUtil;
 import com.manydesigns.portofino.stripes.ResolverUtil;
 import groovy.util.GroovyScriptEngine;
-import org.apache.commons.configuration.*;
-import org.apache.commons.configuration.interpol.ConfigurationInterpolator;
-import org.apache.commons.lang.text.StrSubstitutor;
+import org.apache.commons.configuration2.*;
+import org.apache.commons.configuration2.ex.ConfigurationException;
+import org.apache.commons.configuration2.interpol.ConfigurationInterpolator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -139,17 +141,16 @@ public class PortofinoListener
         servletContext.setAttribute(BaseModule.SERVLET_CONTEXT, servletContext);
         servletContext.setAttribute(BaseModule.SERVER_INFO, serverInfo);
 
-        setupCommonsConfiguration();
-
         elementsConfiguration = ElementsProperties.getConfiguration();
         servletContext.setAttribute(
                 BaseModule.ELEMENTS_CONFIGURATION, elementsConfiguration);
 
         String applicationDirectoryPath = servletContext.getInitParameter("portofino.application.directory");
         if(applicationDirectoryPath != null) try {
-            ConfigurationInterpolator interpolator = new BaseConfiguration().getInterpolator();
+            ConfigurationInterpolator interpolator = new ConfigurationInterpolator();
+            interpolator.registerLookups(ConfigurationInterpolator.getDefaultPrefixLookups());
             interpolator.registerLookup("serverInfo", new BeanLookup(serverInfo));
-            applicationDirectoryPath = new StrSubstitutor(interpolator).replace(applicationDirectoryPath);
+            applicationDirectoryPath = String.valueOf(interpolator.interpolate(applicationDirectoryPath));
             applicationDirectory = new File(applicationDirectoryPath);
             if(!applicationDirectory.isDirectory()) {
                 logger.error("Configured application directory " + applicationDirectoryPath + " is not a directory");
@@ -371,7 +372,8 @@ public class PortofinoListener
 
     protected void loadConfiguration() throws ConfigurationException {
         File configurationFile = new File(applicationDirectory, "portofino.properties");
-        configuration =  new PropertiesConfiguration(configurationFile);
+        configuration = new FilePropertiesConfiguration(configurationFile);
+        setupCommonsConfiguration(configuration);
 
         String localConfigurationPath = configuration.getString(
                 "portofino-local.properties",
@@ -379,22 +381,24 @@ public class PortofinoListener
         File localConfigurationFile = new File(localConfigurationPath);
         if (localConfigurationFile.exists()) {
             logger.info("Local configuration found: {}", localConfigurationFile);
-            PropertiesConfiguration localConfiguration =
-                    new PropertiesConfiguration(localConfigurationFile);
+            FilePropertiesConfiguration localConfiguration =
+                    new FilePropertiesConfiguration(localConfigurationFile);
             CompositeConfiguration compositeConfiguration =
-                    new CompositeConfiguration();
+                    CommonsConfigurationUtils.newCompositeConfiguration();
             compositeConfiguration.addConfiguration(localConfiguration, true);
             compositeConfiguration.addConfiguration(configuration);
             configuration = compositeConfiguration;
+            setupCommonsConfiguration(configuration);
         } else {
             logger.info("No local configuration found at {}", localConfigurationPath);
         }
     }
 
-    public void setupCommonsConfiguration() {
+    public void setupCommonsConfiguration(Configuration configuration) {
         logger.debug("Setting up commons-configuration lookups...");
         BeanLookup serverInfoLookup = new BeanLookup(serverInfo);
-        ConfigurationInterpolator.registerGlobalLookup(
+        CommonsConfigurationUtils.registerLookup(
+                configuration,
                 "serverInfo",
                 serverInfoLookup);
     }

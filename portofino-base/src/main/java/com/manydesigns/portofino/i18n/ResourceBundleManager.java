@@ -20,14 +20,17 @@
 
 package com.manydesigns.portofino.i18n;
 
-import org.apache.commons.configuration.CompositeConfiguration;
-import org.apache.commons.configuration.ConfigurationException;
-import org.apache.commons.configuration.PropertiesConfiguration;
-import org.apache.commons.configuration.reloading.FileChangedReloadingStrategy;
+import com.manydesigns.elements.configuration.FilePropertiesConfiguration;
+import org.apache.commons.configuration2.CompositeConfiguration;
+import org.apache.commons.configuration2.convert.DisabledListDelimiterHandler;
+import org.apache.commons.configuration2.ex.ConfigurationException;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Locale;
@@ -87,29 +90,22 @@ public class ResourceBundleManager {
                 int suffixIndex = path.length() - ".properties".length();
                 String resourceBundleBaseName = path.substring(index, suffixIndex);
                 String bundleName = getBundleFileName(resourceBundleBaseName, locale);
-                PropertiesConfiguration conf;
+                FilePropertiesConfiguration conf;
                 try {
-                    conf = new PropertiesConfiguration();
-                    conf.setFileName(basePath + bundleName);
-                    conf.setDelimiterParsingDisabled(true);
-                    conf.load();
+                    conf = loadBundle(basePath + bundleName);
                 } catch (ConfigurationException e) {
                     logger.debug("Couldn't load resource bundle for locale " + locale + " from " + basePath, e);
                     //Fall back to default .properties without _locale
                     try {
                         String defaultBundleName = basePath + resourceBundleBaseName + ".properties";
-                        conf = new PropertiesConfiguration();
-                        conf.setFileName(defaultBundleName);
-                        conf.setDelimiterParsingDisabled(true);
-                        conf.load();
+                        conf = loadBundle(defaultBundleName);
                     } catch (ConfigurationException e1) {
                         logger.debug("Couldn't load default resource bundle from " + basePath, e1);
                         conf = null;
                     }
                 }
                 if(conf != null) {
-                    FileChangedReloadingStrategy reloadingStrategy = new FileChangedReloadingStrategy();
-                    conf.setReloadingStrategy(reloadingStrategy);
+                    conf.setAutoReload(true);
                     configuration.addConfiguration(conf);
                 }
             }
@@ -118,6 +114,27 @@ public class ResourceBundleManager {
             resourceBundles.put(locale, bundle);
         }
         return bundle;
+    }
+
+    /**
+     * Loads a bundle from a location, which can be a URL (e.g. inside a jar) or a file path.
+     */
+    protected FilePropertiesConfiguration loadBundle(String location) throws ConfigurationException {
+        FilePropertiesConfiguration conf = new FilePropertiesConfiguration();
+        conf.setListDelimiterHandler(DisabledListDelimiterHandler.INSTANCE);
+        URL url;
+        try {
+            url = new URL(location);
+        } catch (MalformedURLException e) {
+            url = null;
+        }
+        if (url != null) {
+            conf.getFileHandler().setURL(url);
+        } else {
+            conf.getFileHandler().setFile(new File(location));
+        }
+        conf.load();
+        return conf;
     }
 
     public void addSearchPath(String searchPath) {

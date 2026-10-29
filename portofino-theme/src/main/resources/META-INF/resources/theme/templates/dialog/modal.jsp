@@ -37,7 +37,7 @@
                 <stripes:layout-component name="contentFooter">
                     <hr />
                     <jsp:useBean id="portofinoConfiguration" scope="application"
-                                 type="org.apache.commons.configuration.Configuration"/>
+                                 type="org.apache.commons.configuration2.Configuration"/>
                     Powered by <a href="http://portofino.manydesigns.com/">Portofino</a>
                     <c:out value="<%= ModuleRegistry.getPortofinoVersion() %>"/>
                 </stripes:layout-component>

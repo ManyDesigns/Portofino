@@ -20,10 +20,11 @@
 
 package com.manydesigns.elements.configuration;
 
-import org.apache.commons.configuration.CompositeConfiguration;
-import org.apache.commons.configuration.Configuration;
-import org.apache.commons.configuration.ConfigurationException;
-import org.apache.commons.configuration.FileConfiguration;
+import org.apache.commons.configuration2.CompositeConfiguration;
+import org.apache.commons.configuration2.Configuration;
+import org.apache.commons.configuration2.convert.DefaultListDelimiterHandler;
+import org.apache.commons.configuration2.ex.ConfigurationException;
+import org.apache.commons.configuration2.interpol.Lookup;
 
 /**
  * @author Paolo Predonzani     - paolo.predonzani@manydesigns.com
@@ -34,7 +35,7 @@ import org.apache.commons.configuration.FileConfiguration;
 public class CommonsConfigurationUtils {
 
     public static void save(Configuration configuration) throws ConfigurationException {
-        FileConfiguration fileConfiguration =
+        FilePropertiesConfiguration fileConfiguration =
                 getWritableFileConfiguration(configuration);
         if (fileConfiguration == null) {
             throw new ConfigurationException("Cannot save configuration");
@@ -43,9 +44,9 @@ public class CommonsConfigurationUtils {
         }
     }
 
-    public static FileConfiguration getWritableFileConfiguration(Configuration configuration) {
-        if (configuration instanceof FileConfiguration) {
-            return (FileConfiguration)configuration;
+    public static FilePropertiesConfiguration getWritableFileConfiguration(Configuration configuration) {
+        if (configuration instanceof FilePropertiesConfiguration) {
+            return (FilePropertiesConfiguration)configuration;
         } else if (configuration instanceof CompositeConfiguration) {
             CompositeConfiguration compositeConfiguration =
                     (CompositeConfiguration)configuration;
@@ -55,5 +56,29 @@ public class CommonsConfigurationUtils {
         } else {
             return null;
         }
+    }
+
+    /**
+     * Registers a variable lookup (e.g. ${prefix:name}) on the given configuration and, if it is a
+     * CompositeConfiguration, on all of its children. Commons Configuration 2 has no global lookups.
+     */
+    public static void registerLookup(Configuration configuration, String prefix, Lookup lookup) {
+        configuration.getInterpolator().registerLookup(prefix, lookup);
+        if (configuration instanceof CompositeConfiguration) {
+            CompositeConfiguration compositeConfiguration = (CompositeConfiguration) configuration;
+            for (int i = 0; i < compositeConfiguration.getNumberOfConfigurations(); i++) {
+                registerLookup(compositeConfiguration.getConfiguration(i), prefix, lookup);
+            }
+        }
+    }
+
+    /**
+     * Creates a CompositeConfiguration that splits values on commas, like Commons Configuration 1.x did.
+     */
+    public static CompositeConfiguration newCompositeConfiguration() {
+        CompositeConfiguration compositeConfiguration = new CompositeConfiguration();
+        compositeConfiguration.setListDelimiterHandler(
+                new DefaultListDelimiterHandler(FilePropertiesConfiguration.DEFAULT_LIST_DELIMITER));
+        return compositeConfiguration;
     }
 }

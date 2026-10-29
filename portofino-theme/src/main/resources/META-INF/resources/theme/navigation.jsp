@@ -11,7 +11,7 @@
 <%@ page import="java.util.List" %>
 <%@ page import="org.apache.commons.text.StringEscapeUtils" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration.Configuration" />
+<jsp:useBean id="portofinoConfiguration" scope="application" type="org.apache.commons.configuration2.Configuration" />
 <jsp:useBean id="actionBean" scope="request" type="net.sourceforge.stripes.action.ActionBean" />
 
 <%

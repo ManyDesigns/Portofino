@@ -4,7 +4,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <%@ taglib prefix="stripes" uri="http://stripes.sourceforge.net/stripes.tld"%>
 <jsp:useBean id="portofinoConfiguration" scope="application"
-             type="org.apache.commons.configuration.Configuration"/>
+             type="org.apache.commons.configuration2.Configuration"/>
 <jsp:useBean id="stopWatch" scope="request"
              type="org.apache.commons.lang3.time.StopWatch"/>
 <footer>
