@@ -41,6 +41,8 @@ import com.manydesigns.elements.util.MimeTypes;
 import com.manydesigns.elements.util.ReflectionUtil;
 import com.manydesigns.elements.util.Util;
 import com.manydesigns.elements.xml.XhtmlBuffer;
+import com.manydesigns.portofino.audit.AccessAuditable;
+import com.manydesigns.portofino.audit.AuditEvent;
 import com.manydesigns.portofino.PortofinoProperties;
 import com.manydesigns.portofino.buttons.ButtonInfo;
 import com.manydesigns.portofino.buttons.ButtonsLogic;
@@ -141,7 +143,7 @@ import java.util.regex.Pattern;
 @RequiresPermissions(level = AccessLevel.VIEW)
 @ConfigurationClass(CrudConfiguration.class)
 @SupportsDetail
-public abstract class AbstractCrudAction<T> extends AbstractPageAction {
+public abstract class AbstractCrudAction<T> extends AbstractPageAction implements AccessAuditable {
     public static final String copyright =
             "Copyright (C) 2005-2025 ManyDesigns srl";
 
@@ -2928,6 +2930,52 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction {
 
     public String getPopupCloseCallback() {
         return popupCloseCallback;
+    }
+
+    //**************************************************************************
+    // Audit
+    //**************************************************************************
+
+    /**
+     * Maximum number of keys of the objects found by a search recorded in an access event.
+     */
+    public static final int MAX_AUDITED_SEARCH_KEYS = 100;
+
+    /**
+     * Describes the data read by the request for the audit log: the key of the object read (action "read"), or the
+     * search criteria and the keys of the objects found (action "search"; at most {@link #MAX_AUDITED_SEARCH_KEYS}).
+     */
+    public void describeAccess(AuditEvent event, Method handler) {
+        if(object != null) {
+            if("execute".equals(event.getAction()) || "read".equals(event.getAction())) {
+                event.setAction("read");
+            }
+            if(pk != null && pk.length > 0) {
+                event.setKey(StringUtils.join(pk, "/"));
+            }
+        } else if(objects != null) {
+            if("execute".equals(event.getAction()) || "jsonSearchData".equals(event.getAction())) {
+                event.setAction("search");
+            }
+            if(!StringUtils.isBlank(searchString)) {
+                event.detail("searchString", searchString);
+            }
+            List<String> keys = new ArrayList<String>();
+            for(Object current : objects) {
+                if(keys.size() >= MAX_AUDITED_SEARCH_KEYS) {
+                    break;
+                }
+                try {
+                    keys.add(StringUtils.join(pkHelper.generatePkStringArray(current), "/"));
+                } catch (Exception e) {
+                    logger.debug("Could not compute the key of a search result", e);
+                }
+            }
+            event.detail("resultCount", objects.size()).detail("keys", keys);
+            if(firstResult != null) {
+                event.detail("firstResult", firstResult);
+            }
+        }
     }
 
     public void setPopupCloseCallback(String popupCloseCallback) {

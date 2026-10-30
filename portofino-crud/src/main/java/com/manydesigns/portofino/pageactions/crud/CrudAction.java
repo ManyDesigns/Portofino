@@ -27,6 +27,7 @@ import com.manydesigns.elements.options.SelectionProvider;
 import com.manydesigns.elements.reflection.ClassAccessor;
 import com.manydesigns.elements.reflection.PropertyAccessor;
 import com.manydesigns.elements.text.QueryStringWithParameters;
+import com.manydesigns.portofino.audit.AuditEvent;
 import com.manydesigns.portofino.database.TableCriteria;
 import com.manydesigns.portofino.di.Inject;
 import com.manydesigns.portofino.dispatcher.PageInstance;
@@ -63,6 +64,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.io.Serializable;
 import java.io.StringReader;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -196,6 +198,14 @@ public class CrudAction extends AbstractCrudAction<Object> {
     @Override
     protected void doDelete(Object object) {
         session.delete(baseTable.getActualEntityName(), object);
+    }
+
+    @Override
+    public void describeAccess(AuditEvent event, Method handler) {
+        super.describeAccess(event, handler);
+        if(baseTable != null) {
+            event.detail("database", baseTable.getDatabaseName()).detail("entity", baseTable.getActualEntityName());
+        }
     }
 
     //**************************************************************************

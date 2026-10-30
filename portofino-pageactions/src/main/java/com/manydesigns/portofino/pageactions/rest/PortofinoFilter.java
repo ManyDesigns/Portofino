@@ -26,6 +26,7 @@ import com.manydesigns.portofino.buttons.ButtonsLogic;
 import com.manydesigns.portofino.dispatcher.Dispatch;
 import com.manydesigns.portofino.dispatcher.PageAction;
 import com.manydesigns.portofino.dispatcher.PageInstance;
+import com.manydesigns.portofino.audit.AuditEvent;
 import com.manydesigns.portofino.interceptors.AccessLoggerInterceptor;
 import com.manydesigns.portofino.logic.SecurityLogic;
 import com.manydesigns.portofino.shiro.ShiroUtils;
@@ -127,6 +128,23 @@ public class PortofinoFilter implements ContainerRequestFilter, ContainerRespons
         }
 
         runStripesInterceptors(requestContext, resource, false);
+        recordAccess(requestContext, responseContext, resource);
+    }
+
+    /**
+     * Records the access to the REST resource in the audit log, if required (see AccessLoggerInterceptor).
+     */
+    protected void recordAccess(
+            ContainerRequestContext requestContext, ContainerResponseContext responseContext, Object resource) {
+        Method method = resourceInfo.getResourceMethod();
+        if(!AccessLoggerInterceptor.isAccessAudited(resource, method, request.getServletContext())) {
+            return;
+        }
+        int status = responseContext.getStatus();
+        AuditEvent.Outcome outcome =
+                status == 401 || status == 403 ? AuditEvent.Outcome.DENIED :
+                status >= 400 ? AuditEvent.Outcome.FAILURE : AuditEvent.Outcome.SUCCESS;
+        AccessLoggerInterceptor.recordAccess(resource, method, requestContext.getUriInfo().getPath(), outcome);
     }
 
     protected void runStripesInterceptors(ContainerRequestContext requestContext, Object resource, boolean before) {

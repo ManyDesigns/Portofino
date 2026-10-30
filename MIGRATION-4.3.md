@@ -272,6 +272,12 @@ Recorded events:
 | `denied` | `cross-site.request` | Cross-site request rejected (CSRF). |
 | `denied` | `multipart.too-many-parts` | Upload rejected for too many parts. |
 | `data` | `insert`, `update`, `delete` | Changes to persistent data made through Hibernate (CRUD pages, Groovy code, REST API), recorded after commit. Target: entity name; key: identifier; details: the database name and, for insert and delete, `values` (the property values), for update, `changes` (old and new value of each modified property). Changes flushed to the database but rolled back have outcome FAILURE. |
+| `access` | `read`, `search` or the event name (e.g. `downloadBlob`, `jsonReadData`) | Read access to the pages and REST resources annotated with `@LogAccesses` (or to all pages, with `audit.access.all=true`). For CRUD pages: the key of the object read, or the search criteria (`searchString`), the number of results and the keys of the objects found (at most 100). The values read are not recorded. |
+
+Recording read access is opt-in: annotate with `@LogAccesses` the page actions (the `action.groovy` class, or
+single handlers) that show personal data, especially special categories (GDPR art. 9) or data that must be
+traceable; `@LogAccesses(false)` excludes a handler, e.g. images. Other actions can describe what they read by
+implementing `com.manydesigns.portofino.audit.AccessAuditable`.
 
 Notes on `data` events:
 
@@ -290,6 +296,8 @@ Configuration (`portofino.properties`):
 
 - `audit.enabled`: `false` disables the audit log (default `true`);
 - `audit.sink.class`: the class of a custom sink, with a public no-argument constructor;
+- `audit.access.all`: `true` records the read access to all pages, not only those annotated with `@LogAccesses`
+  (default `false`);
 - `audit.data.enabled`: `false` disables the `data` events (default `true`);
 - `audit.data.excluded.entities`: regular expression of the names of the entities whose changes are not recorded
   (e.g. log or session tables);
