@@ -333,6 +333,55 @@ AuditLog.event(AuditEvent.ACTION, "invoice.approve").setTarget("invoices").setKe
 
 Events must never contain passwords or tokens.
 
+## Limits on login attempts ##
+
+4.3.0 can limit the attempts of login, password reset requests and password changes, against brute force,
+credential stuffing and password spraying attacks and against email flooding. It is **disabled by default**;
+enable it in `portofino.properties` (demo-tt does):
+
+```properties
+login.throttling.enabled = true
+```
+
+The default implementation, `InMemoryLoginAttemptLimiter`, blocks temporarily, never permanently (so that an
+attacker cannot lock users out of their accounts):
+
+| Operation | Counted by | Limit | Block |
+|-----------|------------|-------|-------|
+| Login (form, REST login, HTTP basic) | user and address | 5 failures in 15 minutes | 15 minutes, doubled at each new block up to 24 hours; reset by a successful login |
+| Login | user, from any address | 20 failures in 15 minutes | 15 minutes |
+| Login | address, for any user | 100 failures in 15 minutes | 15 minutes |
+| Password reset request | email | 3 requests in 1 hour | 1 hour |
+| Password reset request | address | 20 requests in 1 hour | 1 hour |
+| Password change | user | 5 wrong current passwords in 15 minutes | 15 minutes |
+
+While blocked, logins fail with `ExcessiveAttemptsException` (also while the password is right) and the user sees
+"Too many attempts. Please try again later."; password reset requests show the usual message but no email is sent.
+Blocks are logged and recorded in the audit log (`login` with reason `ExcessiveAttemptsException`,
+`password.reset.request` and `password.change` with outcome DENIED). Logins with tokens (JSON Web Tokens, password
+reset and sign up links) are not limited.
+
+Notes:
+
+- behind a reverse proxy, configure Tomcat's `RemoteIpValve`: otherwise all requests come from the proxy's address,
+  and the limit per address (100 failures) applies to all users together;
+- the counters are kept in the memory of each node: in a cluster each node counts separately, and they are lost at
+  restart;
+- the protection is installed by replacing Shiro's default `ModularRealmAuthenticator`; with a custom authenticator
+  configured in `shiro.ini`, extend `ThrottlingAuthenticator` instead.
+
+To use different rules or a shared store (e.g. a database or Redis in a cluster), implement
+`com.manydesigns.portofino.shiro.throttling.LoginAttemptLimiter` (or extend `InMemoryLoginAttemptLimiter` and
+override `createRules()`) and configure it:
+
+```properties
+login.throttling.limiter.class = com.example.MyLoginAttemptLimiter
+```
+
+The class needs a public constructor taking the application's `Configuration`, or a no-argument one. The limiter
+can also be set from code with `LoginThrottling.setLimiter(...)`, and applications can limit their own operations
+with `LoginThrottling.getBlockedFor`/`recordFailure`/`recordSuccess`.
+
 ## Library versions ##
 
 | Library | 4.2.13 | 4.3.0 |

@@ -37,6 +37,7 @@ import com.manydesigns.portofino.pageactions.registry.TemplateRegistry;
 import com.manydesigns.portofino.pageactions.text.TextAction;
 import com.manydesigns.portofino.shiro.SecurityGroovyRealm;
 import com.manydesigns.portofino.shiro.StaleRequestSessionListener;
+import com.manydesigns.portofino.shiro.throttling.LoginThrottling;
 import groovy.util.GroovyScriptEngine;
 import org.apache.commons.configuration2.Configuration;
 import org.apache.shiro.lang.util.LifecycleUtils;
@@ -222,6 +223,8 @@ public class PageactionsModule implements Module {
         logger.info("Initializing Shiro environment");
         WebEnvironment environment = environmentLoader.initEnvironment(servletContext);
         RealmSecurityManager rsm = (RealmSecurityManager) environment.getWebSecurityManager();
+        //Before setting the realm, and before installing listeners on the authenticator
+        LoginThrottling.install(rsm, configuration);
         StaleRequestSessionListener.install(rsm);
         AuditAuthenticationListener.install(rsm);
         logger.debug("Creating SecurityGroovyRealm");

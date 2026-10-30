@@ -31,6 +31,8 @@ import com.manydesigns.elements.util.SecurityUtil;
 import com.manydesigns.portofino.PortofinoProperties;
 import com.manydesigns.portofino.audit.AuditEvent;
 import com.manydesigns.portofino.audit.AuditLog;
+import com.manydesigns.portofino.shiro.throttling.LoginAttemptLimiter;
+import com.manydesigns.portofino.shiro.throttling.LoginThrottling;
 import com.manydesigns.portofino.buttons.annotations.Button;
 import com.manydesigns.portofino.di.Inject;
 import com.manydesigns.portofino.modules.BaseModule;
@@ -61,6 +63,7 @@ import java.io.InputStream;
 import java.io.Serializable;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -174,6 +177,9 @@ public abstract class LoginAction extends AbstractActionBean {
             String errMsg = ElementsThreadLocals.getText("login.failed.for.user._", userName);
             SessionMessages.addErrorMessage(errMsg);
             logger.warn("Login failed for '" + userName + "': " + e.getMessage());
+        } catch (ExcessiveAttemptsException e) {
+            SessionMessages.addErrorMessage(ElementsThreadLocals.getText("too.many.attempts.retry.later"));
+            logger.warn("Login refused for '" + userName + "': " + e.getMessage());
         } catch (AuthenticationException e) {
             String errMsg = ElementsThreadLocals.getText("login.failed.for.user._", userName);
             SessionMessages.addErrorMessage(errMsg);
@@ -302,6 +308,18 @@ public abstract class LoginAction extends AbstractActionBean {
 
         PortofinoRealm portofinoRealm = ShiroUtils.getPortofinoRealm();
         try {
+            //Every request counts: limits email flooding and the probing of addresses
+            Duration blockedFor = LoginThrottling.getBlockedFor(LoginAttemptLimiter.PASSWORD_RESET_REQUEST, email);
+            LoginThrottling.recordFailure(LoginAttemptLimiter.PASSWORD_RESET_REQUEST, email);
+            if(blockedFor != null) {
+                logger.warn("Too many password reset requests for {}; no email sent", email);
+                AuditLog.event(AuditEvent.SECURITY, "password.reset.request")
+                        .setOutcome(AuditEvent.Outcome.DENIED).detail("email", email)
+                        .detail("reason", "too many requests").record();
+                //Same message as when the email is sent, not to reveal anything
+                SessionMessages.addInfoMessage(ElementsThreadLocals.getText("check.your.mailbox.and.follow.the.instructions"));
+                return new RedirectResolution(context.getActionPath());
+            }
             Serializable user = portofinoRealm.getUserByEmail(email);
             if(user != null) {
                 String token = portofinoRealm.generateOneTimeToken(user);
@@ -611,8 +629,16 @@ public abstract class LoginAction extends AbstractActionBean {
 
         PortofinoRealm portofinoRealm =
                 ShiroUtils.getPortofinoRealm();
+        String userId = String.valueOf(portofinoRealm.getUserId(principal));
+        if (LoginThrottling.getBlockedFor(LoginAttemptLimiter.PASSWORD_CHANGE, userId) != null) {
+            AuditLog.event(AuditEvent.SECURITY, "password.change").setOutcome(AuditEvent.Outcome.DENIED)
+                    .detail("reason", "too many attempts").record();
+            SessionMessages.addErrorMessage(ElementsThreadLocals.getText("too.many.attempts.retry.later"));
+            return new ForwardResolution("/m/base/actions/user/changePassword.jsp");
+        }
         try {
             portofinoRealm.changePassword(principal, pwd, newPassword);
+            LoginThrottling.recordSuccess(LoginAttemptLimiter.PASSWORD_CHANGE, userId);
             if(subject.isRemembered()) {
                 UsernamePasswordToken usernamePasswordToken =
                         new UsernamePasswordToken(getRememberedUserName(principal), newPassword);
@@ -628,6 +654,7 @@ public abstract class LoginAction extends AbstractActionBean {
             SessionMessages.addInfoMessage(ElementsThreadLocals.getText("password.changed.successfully"));
             AuditLog.event(AuditEvent.SECURITY, "password.change").record();
         } catch (IncorrectCredentialsException e) {
+            LoginThrottling.recordFailure(LoginAttemptLimiter.PASSWORD_CHANGE, userId);
             logger.warn("User {} password change: Incorrect credentials", portofinoRealm.getUserId(principal));
             AuditLog.event(AuditEvent.SECURITY, "password.change").setOutcome(AuditEvent.Outcome.FAILURE)
                     .detail("reason", "wrong password").record();
