@@ -41,6 +41,16 @@ public class OgnlUtils {
     public final static Logger logger =
             LoggerFactory.getLogger(OgnlUtils.class);
 
+    /**
+     * Creates an OGNL context with Elements' member access (which denies access to dangerous classes) and type
+     * converter. Expressions must always be evaluated with a context created by this method: the contexts that
+     * OGNL creates by default have no such restrictions.
+     */
+    public static OgnlContext createContext(Object root) {
+        return Ognl.createDefaultContext(
+                root, new DefaultMemberAccess(true), null, new CustomTypeConverter(new DefaultTypeConverter()));
+    }
+
     public static Object getValueQuietly(String expression,
                                          Map ognlContext,
                                          Object root) {
@@ -75,13 +85,14 @@ public class OgnlUtils {
 
         Object result;
         try {
-            if (ognlContext == null) {
-                result = Ognl.getValue(parsedExpression, root);
-            } else if (ognlContext instanceof OgnlContext) {
+            if (ognlContext instanceof OgnlContext) {
                 result = Ognl.getValue(parsedExpression, (OgnlContext) ognlContext, root);
             } else {
                 //OGNL 3.4 no longer accepts a plain Map as context
-                OgnlContext context = Ognl.createDefaultContext(root, (Map<String, Object>) ognlContext);
+                OgnlContext context = createContext(root);
+                if (ognlContext != null) {
+                    context = context.withValues((Map<String, Object>) ognlContext);
+                }
                 result = Ognl.getValue(parsedExpression, context, root);
             }
         } catch (OgnlException e) {
