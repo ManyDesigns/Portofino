@@ -42,6 +42,12 @@ public final class PortofinoProperties {
     public static final String APP_LOGO = "app.logo";
     public static final String APP_VERSION = "app.version";
     public static final String LANDING_PAGE = "landing.page";
+    /**
+     * The public URL of the application, including the context path (e.g. https://example.com/app). It is used to
+     * build the links sent by email (password reset, sign up confirmation) instead of the Host of the request,
+     * which is chosen by the client.
+     */
+    public static final String APP_URL = "app.url";
 
     //Server config
     public static final String HOSTNAMES = "portofino.hostnames";

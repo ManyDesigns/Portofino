@@ -303,13 +303,12 @@ public abstract class LoginAction extends AbstractActionBean {
             Serializable user = portofinoRealm.getUserByEmail(email);
             if(user != null) {
                 String token = portofinoRealm.generateOneTimeToken(user);
-                HttpServletRequest req = context.getRequest();
-                String url = req.getRequestURL().toString();
+                String siteUrl = getApplicationBaseUrl();
+                String url = siteUrl + context.getActionPath();
                 UrlBuilder urlBuilder = new UrlBuilder(Locale.getDefault(), url, true);
                 urlBuilder.setEvent("resetPassword");
                 urlBuilder.addParameter("token", token);
 
-                String siteUrl = ServletUtils.getApplicationBaseUrl(req);
                 String changePasswordLink = urlBuilder.toString();
 
                 String body = getResetPasswordEmailBody(siteUrl, changePasswordLink);
@@ -329,6 +328,30 @@ public abstract class LoginAction extends AbstractActionBean {
             SessionMessages.addErrorMessage(ElementsThreadLocals.getText("password.reset.failed"));
         }
         return new RedirectResolution(context.getActionPath());
+    }
+
+    /**
+     * Returns the base URL of the application (including the context path) for the links sent by email. They
+     * contain password reset and sign up tokens, so they must not be built from the Host header of the request, which
+     * an attacker can set to their own server (password reset poisoning): the URL is taken from the app.url property
+     * or, if it's not set, the host of the request must be one of portofino.hostnames.
+     */
+    protected String getApplicationBaseUrl() {
+        String appUrl = portofinoConfiguration.getString(PortofinoProperties.APP_URL);
+        if (!StringUtils.isBlank(appUrl)) {
+            return StringUtils.removeEnd(appUrl.trim(), "/");
+        }
+        HttpServletRequest req = context.getRequest();
+        List<Object> hostnames = portofinoConfiguration.getList(PortofinoProperties.HOSTNAMES);
+        if (hostnames.isEmpty()) {
+            logger.warn("Neither " + PortofinoProperties.APP_URL + " nor " + PortofinoProperties.HOSTNAMES +
+                        " are configured: the links sent by email are built from the Host of the request, " +
+                        "which can be forged");
+        } else if (!hostnames.contains(req.getServerName())) {
+            throw new IllegalStateException("Host " + req.getServerName() + " is not one of " +
+                                            PortofinoProperties.HOSTNAMES + " " + hostnames);
+        }
+        return ServletUtils.getApplicationBaseUrl(req);
     }
 
     protected String getResetPasswordEmailBody(String siteUrl, String changePasswordLink) throws IOException {
@@ -462,13 +485,12 @@ public abstract class LoginAction extends AbstractActionBean {
             signUpForm.writeToObject(user);
             String token = portofinoRealm.saveSelfRegisteredUser(user);
 
-            HttpServletRequest req = context.getRequest();
-            String url = req.getRequestURL().toString();
+            String siteUrl = getApplicationBaseUrl();
+            String url = siteUrl + context.getActionPath();
             UrlBuilder urlBuilder = new UrlBuilder(Locale.getDefault(), url, true);
             urlBuilder.setEvent("confirmSignUp");
             urlBuilder.addParameter("token", token);
 
-            String siteUrl = ServletUtils.getApplicationBaseUrl(req);
             String changePasswordLink = urlBuilder.toString();
 
             String body = getConfirmSignUpEmailBody(siteUrl, changePasswordLink);
