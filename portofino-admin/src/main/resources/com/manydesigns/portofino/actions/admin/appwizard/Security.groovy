@@ -107,21 +107,8 @@ public class Security extends AbstractPortofinoRealm {
         String password = new String(usernamePasswordToken.password);
 
         if(StringUtils.isEmpty(userTableEntityName)) {
-            //Users were not configured with the wizard. Please place here your own authentication logic.
-
-            /////////////////////////////////////////////////////////////////
-            //NB admin is hardcoded for the wizard to work - remove it in production!
-            /////////////////////////////////////////////////////////////////
-            if("admin".equals(userName) && "admin".equals(password)) {
-                logger.warn("Generated Security.groovy is using the hardcoded 'admin' user; " +
-                            "remember to disable it in production!")
-                SessionMessages.addWarningMessage("Generated Security.groovy is using the hardcoded 'admin' user; " +
-                                                  "remember to disable it in production!")
-                SimpleAuthenticationInfo info =
-                        new SimpleAuthenticationInfo(userName, encryptPassword(password), getName());
-                return info;
-            }
-            /////////////////////////////////////////////////////////////////
+            //Users were not configured with the wizard: place here your own authentication logic
+            throw new UnknownAccountException("Users table is not configured");
         }
 
         Session session = persistence.getSession(databaseName);
