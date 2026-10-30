@@ -100,13 +100,32 @@ public abstract class AbstractPortofinoRealm extends AuthorizingRealm implements
         byte[] serializedPrincipal = Base64.decode(base64Principal);
         Object principal;
         try {
-            ObjectInputStream objectInputStream = new ObjectInputStream(new ByteArrayInputStream(serializedPrincipal));
-            principal = objectInputStream.readObject();
-            objectInputStream.close();
+            principal = deserializePrincipal(serializedPrincipal);
         } catch (Exception e) {
             throw new AuthenticationException(e);
         }
         return new SimpleAuthenticationInfo(principal, credentials, getName());
+    }
+
+    /**
+     * Deserializes the principal of a JSON Web Token. Only the classes allowed by the
+     * {@value #JWT_PRINCIPAL_SERIALIZATION_FILTER} property (an ObjectInputFilter pattern, by default
+     * {@value #DEFAULT_JWT_PRINCIPAL_SERIALIZATION_FILTER}) can be deserialized: the token is signed, but if the
+     * secret were disclosed or guessed, deserializing arbitrary classes would allow to run code on the server.
+     */
+    protected Object deserializePrincipal(byte[] serializedPrincipal) throws IOException, ClassNotFoundException {
+        String pattern = portofinoConfiguration.getString(
+                JWT_PRINCIPAL_SERIALIZATION_FILTER, DEFAULT_JWT_PRINCIPAL_SERIALIZATION_FILTER);
+        return deserialize(serializedPrincipal, pattern);
+    }
+
+    public static Object deserialize(byte[] serializedPrincipal, String pattern)
+            throws IOException, ClassNotFoundException {
+        try (ObjectInputStream objectInputStream =
+                     new ObjectInputStream(new ByteArrayInputStream(serializedPrincipal))) {
+            objectInputStream.setObjectInputFilter(ObjectInputFilter.Config.createFilter(pattern));
+            return objectInputStream.readObject();
+        }
     }
 
     public String generateWebToken(Object principal) {
@@ -131,6 +150,11 @@ public abstract class AbstractPortofinoRealm extends AuthorizingRealm implements
     }
 
     @NotNull
+    public static final String JWT_PRINCIPAL_SERIALIZATION_FILTER = "jwt.principal.serialization.filter";
+    public static final String DEFAULT_JWT_PRINCIPAL_SERIALIZATION_FILTER =
+            "maxdepth=20;maxrefs=10000;maxbytes=1000000;java.lang.*;java.util.*;java.math.*;java.sql.*;java.time.*;" +
+            "com.manydesigns.**;org.hibernate.collection.**;!*";
+
     protected Key getJWTKey() {
         String secret = portofinoConfiguration.getString("jwt.secret");
         return new SecretKeySpec(Base64Codec.BASE64.decode(secret), SignatureAlgorithm.HS512.getJcaName());

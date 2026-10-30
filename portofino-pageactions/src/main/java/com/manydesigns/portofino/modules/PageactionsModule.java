@@ -48,7 +48,8 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.servlet.ServletContext;
 import java.io.File;
-import java.util.UUID;
+import java.security.SecureRandom;
+import java.util.Base64;
 
 /*
 * @author Paolo Predonzani     - paolo.predonzani@manydesigns.com
@@ -166,8 +167,11 @@ public class PageactionsModule implements Module {
         cacheResetListenerRegistry.getCacheResetListeners().add(new ConfigurationCacheResetListener());
 
         if(!configuration.containsKey("jwt.secret")) {
-            String jwtSecret = UUID.randomUUID().toString();
-            logger.warn("No jwt.secret property was set, so we generated one: {}. It will only be valid until the application stops.", jwtSecret);
+            //The secret must not be logged: whoever knows it can sign tokens and log in as any user
+            byte[] secret = new byte[64];
+            new SecureRandom().nextBytes(secret);
+            String jwtSecret = Base64.getEncoder().encodeToString(secret);
+            logger.warn("No jwt.secret property was set, so we generated a random one. It will only be valid until the application stops.");
             configuration.setProperty("jwt.secret", jwtSecret);
         }
 
