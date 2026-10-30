@@ -168,6 +168,15 @@ before. Only custom extensions of OGNL are affected:
   (`setup`, `restore`, `isAccessible`, `convertValue`).
 - `Ognl.getValue(tree, Map, root)` was removed; use an `OgnlContext` (e.g. `ElementsThreadLocals.getOgnlContext()`).
   `OgnlUtils.getValueQuietly()` still accepts a plain `Map`.
+- OGNL expressions can no longer access classes that run code or access the system: Groovy's shell and runtime,
+  `javax.script`, JNDI, JMX, RMI, reflection and `java.lang.invoke`, `java.nio.file`, `java.net` (except
+  `URLEncoder`/`URLDecoder`), file streams, `Thread`, `Class` (except `getName`, `getSimpleName`, type checks) and
+  `System` (except `currentTimeMillis`, `nanoTime`, `lineSeparator`). An expression using them evaluates to `null`
+  and logs `Denied access to ... from an OGNL expression`; move that logic to Java/Groovy code and expose the
+  result as a property. Expressions reading application data, dates, strings, numbers and collections are not
+  affected. To evaluate expressions outside of a request, create the context with `OgnlUtils.createContext(root)`.
+- Never concatenate request or database data to an `OgnlTextFormat`/`OgnlSqlFormat` template: a `%{...}` in it
+  would be evaluated. Pass data as properties of the root object, or escape URLs with `OgnlTextFormat.escapeUrl()`.
 
 ## Commons FileUpload 2.0.0-M5 ##
 
