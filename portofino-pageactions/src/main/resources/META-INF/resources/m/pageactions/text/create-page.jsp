@@ -1,4 +1,5 @@
-<%@ page import="java.util.List"
+<%@ page import="com.manydesigns.elements.util.Util"
+%><%@ page import="java.util.List"
 %><%@ page contentType="text/html;charset=UTF-8" language="java"
          pageEncoding="UTF-8"
 %><%@ taglib prefix="c" uri="jakarta.tags.core"
@@ -18,9 +19,9 @@
     <stripes:layout-component name="pageHeader" />
     <stripes:layout-component name="pageBody">
         <stripes:form action="/actions/admin/page" method="post">
-            <input type="hidden" name="originalPath" value="<%= path %>" />
-            <input type="hidden" name="fragment" value="<%= fragment%>" />
-            The page <%= actionBean.getContext().getActionPath() %> does not exist.
+            <input type="hidden" name="originalPath" value="<%= Util.escapeHtml(path) %>" />
+            <input type="hidden" name="fragment" value="<%= Util.escapeHtml(fragment) %>" />
+            The page <%= Util.escapeHtml(actionBean.getContext().getActionPath()) %> does not exist.
             <button type="submit" name="newPage" class="btn">
                 Create it.
             </button>

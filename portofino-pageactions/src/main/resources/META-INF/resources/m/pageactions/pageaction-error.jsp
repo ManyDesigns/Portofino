@@ -28,7 +28,7 @@
             <ul class="errorMessages">
                 <li>
                     <fmt:message key="this.page.has.thrown.an.exception.during.execution">
-                        <fmt:param value="${exceptionString}" />
+                        <fmt:param value="${mde:escapeHtml(exceptionString)}" />
                     </fmt:message>
                 </li>
             </ul>

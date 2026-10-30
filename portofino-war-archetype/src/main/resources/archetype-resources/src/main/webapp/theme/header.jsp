@@ -65,7 +65,7 @@
                 <li class="dropdown">
                     <a class="dropdown-toggle" data-toggle="dropdown" href="#">
                         <em class="glyphicon glyphicon-user"></em>
-                        <%= prettyName %> <strong class="caret"></strong>
+                        <c:out value="<%= prettyName %>"/> <strong class="caret"></strong>
                     </a>
                     <ul class="dropdown-menu">
                         <%
@@ -104,7 +104,7 @@
 
                         <li class="divider"></li>
                         <li>
-                            <a href="javascript:portofino.enablePageActionDragAndDrop($(this), '${actionBean.context.actionPath}');">
+                            <a href="javascript:portofino.enablePageActionDragAndDrop($(this), '${mde:escapeHtml(mde:escapeJavaScript(actionBean.context.actionPath))}');">
                                 <em class="glyphicon glyphicon-file"></em> Edit layout
                             </a>
                         </li>
@@ -120,9 +120,9 @@
                             </stripes:link>
                         </li>
                         <%
-                            String jsArgs = "('" +
-                                    pageAction.getContext().getActionPath() + "', '" +
-                                    request.getContextPath() + "');";
+                            String jsArgs = Util.escapeHtml("('" +
+                                    Util.escapeJavaScript(pageAction.getContext().getActionPath()) + "', '" +
+                                    Util.escapeJavaScript(request.getContextPath()) + "');");
 
                         %>
                         <li>

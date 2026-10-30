@@ -12,7 +12,7 @@
     <jsp:param name="pageTitle" value="${pageTitle}" />
 </jsp:include>
 <body style="margin: 0 10px 0 10px; height: 100%; padding-top: 0;">
-<form action="${pageContext.request.contextPath}${actionBean.context.actionPath}" method="post" style="padding-top: 10px;">
+<form action="<c:out value="${pageContext.request.contextPath}${actionBean.context.actionPath}"/>" method="post" style="padding-top: 10px;">
     Choose a page:
     <button onclick="window.opener.CKEDITOR.tools.callFunction(
                         <c:out value='${actionBean.CKEditorFuncNum}'/>,
@@ -21,7 +21,7 @@
             class="btn">
         Choose
     </button>
-    <input type="hidden" name="returnUrl" value="${actionBean.returnUrl}" />
+    <input type="hidden" name="returnUrl" value="<c:out value="${actionBean.returnUrl}"/>" />
     <button name="cancel" type="submit" class="btn">
         Cancel
     </button>
@@ -29,7 +29,7 @@
 <iframe src="${pageContext.request.contextPath}${actionBean.context.actionPath}" id="iframe"
         style="width: 100%; height: 85%; border: 1px dashed black; margin: 10px 0 10px 0;">
 </iframe>
-<form action="${pageContext.request.contextPath}${actionBean.context.actionPath}" method="post">
+<form action="<c:out value="${pageContext.request.contextPath}${actionBean.context.actionPath}"/>" method="post">
     Choose a page:
     <button onclick="window.opener.CKEDITOR.tools.callFunction(
                         <c:out value='${actionBean.CKEditorFuncNum}'/>,
@@ -38,7 +38,7 @@
             class="btn">
         Choose
     </button>
-    <input type="hidden" name="returnUrl" value="${actionBean.returnUrl}" />
+    <input type="hidden" name="returnUrl" value="<c:out value="${actionBean.returnUrl}"/>" />
     <button name="cancel" type="submit" class="btn">
         Cancel
     </button>
