@@ -399,6 +399,36 @@ security.admin.password = $shiro2$argon2id$v=19$t=2,m=19456,p=1$...
 If it's not configured, a random password is generated at every start and written to the log, together with the
 line to add to `portofino.properties` to keep it. The wizard's `Security.groovy` no longer has a fallback user.
 
+## Multi-factor authentication ##
+
+4.3.0 supports multi-factor authentication (MFA) on the login page, **disabled by default** (enabled in demo-tt):
+
+```properties
+mfa.enabled = true
+```
+
+After the password, the user enters a 6-digit code sent by email (`EmailMfaProvider`), valid for 10 minutes;
+at most 5 wrong codes and 3 codes per login, then the password must be entered again. The email address is read from
+the `email` property of the user (principal) returned by the realm (`mfa.email.property` to change it); the mail
+queue must be configured. Users without a second factor cannot log in, unless
+`mfa.allow.users.without.factor = true`. Challenges, verifications and failures are recorded in the audit log
+(`mfa.challenge`, `mfa.verify`).
+
+When MFA is enabled, logins with user name and password outside the login page (REST login, HTTP basic
+authentication) are rejected, since they would bypass the second factor; JSON Web Tokens keep working. Password reset
+and sign up confirmation links still log the user in, as they prove control of the email address.
+
+Other second factors (TOTP apps, SMS, push notifications, etc.) implement
+`com.manydesigns.portofino.shiro.mfa.MfaProvider` (`startChallenge` sends or prepares the challenge and returns its
+state, kept in the session; `verify` checks the code) and are configured with:
+
+```properties
+mfa.provider.class = com.example.TotpMfaProvider
+```
+
+The class needs a public constructor taking the application's `Configuration`, or a no-argument one; it can also
+be set with `Mfa.setProvider(...)`. The page is `/m/base/actions/user/mfa.jsp` (`LoginAction.getMfaPage()`).
+
 ## Password hashing ##
 
 Applications created with earlier versions hash passwords with an unsalted digest (MD5, SHA-1, SHA-256, SHA-512)

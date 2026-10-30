@@ -37,6 +37,7 @@ import com.manydesigns.portofino.pageactions.registry.TemplateRegistry;
 import com.manydesigns.portofino.pageactions.text.TextAction;
 import com.manydesigns.portofino.shiro.SecurityGroovyRealm;
 import com.manydesigns.portofino.shiro.StaleRequestSessionListener;
+import com.manydesigns.portofino.shiro.mfa.Mfa;
 import com.manydesigns.portofino.shiro.throttling.LoginThrottling;
 import groovy.util.GroovyScriptEngine;
 import org.apache.commons.configuration2.Configuration;
@@ -251,6 +252,8 @@ public class PageactionsModule implements Module {
             rsm.setRealm(realm);
             status = ModuleStatus.FAILED;
         }
+        //After the realm has been set
+        Mfa.install(rsm, configuration);
     }
 
     /**

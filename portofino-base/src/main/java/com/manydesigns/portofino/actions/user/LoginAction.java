@@ -31,6 +31,10 @@ import com.manydesigns.elements.util.SecurityUtil;
 import com.manydesigns.portofino.PortofinoProperties;
 import com.manydesigns.portofino.audit.AuditEvent;
 import com.manydesigns.portofino.audit.AuditLog;
+import com.manydesigns.portofino.shiro.mfa.Mfa;
+import com.manydesigns.portofino.shiro.mfa.MfaChallenge;
+import com.manydesigns.portofino.shiro.mfa.MfaContext;
+import com.manydesigns.portofino.shiro.mfa.MfaVerifiedToken;
 import com.manydesigns.portofino.shiro.throttling.LoginAttemptLimiter;
 import com.manydesigns.portofino.shiro.throttling.LoginThrottling;
 import com.manydesigns.portofino.buttons.annotations.Button;
@@ -160,6 +164,9 @@ public abstract class LoginAction extends AbstractActionBean {
             UsernamePasswordToken usernamePasswordToken =
                     new UsernamePasswordToken(userName, pwd);
             usernamePasswordToken.setRememberMe(rememberMe);
+            if (Mfa.isEnabled()) {
+                return startMfa(usernamePasswordToken);
+            }
             subject.login(usernamePasswordToken);
             logger.info("User {} login", ShiroUtils.getUserId(subject));
             String successMsg = ElementsThreadLocals.getText("user._.logged.in.successfully", userName);
@@ -235,6 +242,151 @@ public abstract class LoginAction extends AbstractActionBean {
     protected String getRememberedUserName(Serializable principal) {
         PortofinoRealm realm = ShiroUtils.getPortofinoRealm();
         return realm.getUserPrettyName(principal);
+    }
+
+    //**************************************************************************
+    // Multi-factor authentication
+    //**************************************************************************
+
+    public static final String MFA_PENDING_SESSION_ATTRIBUTE = LoginAction.class.getName() + ".mfaPending";
+
+    /** The code entered by the user. */
+    public String mfaCode;
+
+    /**
+     * A login waiting for the second factor, kept in the session. The authentication info comes from the
+     * verification of the password.
+     */
+    public static class PendingMfaLogin implements Serializable {
+        public final AuthenticationInfo info;
+        public final boolean rememberMe;
+        public MfaChallenge challenge;
+        public int challenges;
+
+        public PendingMfaLogin(AuthenticationInfo info, boolean rememberMe) {
+            this.info = info;
+            this.rememberMe = rememberMe;
+        }
+    }
+
+    protected MfaContext getMfaContext() {
+        return new MfaContext() {
+            public Configuration getConfiguration() {
+                return portofinoConfiguration;
+            }
+
+            public void sendEmail(String to, String subject, String htmlBody) {
+                sendForgotPasswordEmail(
+                        portofinoConfiguration.getString(PortofinoProperties.MAIL_FROM, "example@example.com"),
+                        to, subject, htmlBody);
+            }
+        };
+    }
+
+    /**
+     * Verifies the password and starts the verification of the second factor.
+     */
+    protected Resolution startMfa(UsernamePasswordToken token) {
+        AuthenticationInfo info = Mfa.authenticateFirstFactor(SecurityUtils.getSecurityManager(), token);
+        Serializable principal = (Serializable) info.getPrincipals().getPrimaryPrincipal();
+        PendingMfaLogin pending = new PendingMfaLogin(info, token.isRememberMe());
+        MfaChallenge challenge;
+        try {
+            challenge = Mfa.getProvider().startChallenge(principal, getMfaContext());
+        } catch (Exception e) {
+            logger.error("Could not start the verification of the second factor for user " + userName, e);
+            SessionMessages.addErrorMessage(ElementsThreadLocals.getText("mfa.failed"));
+            return authenticate();
+        }
+        if (challenge == null) {
+            if (Mfa.isAllowUsersWithoutFactor()) {
+                logger.warn("User {} has no second factor: logging in with the password only", userName);
+                return completeMfaLogin(pending);
+            }
+            AuditLog.event(AuditEvent.SECURITY, "mfa.challenge").setUser(AuditLog.getUserId(principal))
+                    .setOutcome(AuditEvent.Outcome.DENIED).detail("reason", "no second factor").record();
+            SessionMessages.addErrorMessage(ElementsThreadLocals.getText("mfa.not.available"));
+            return authenticate();
+        }
+        pending.challenge = challenge;
+        pending.challenges = 1;
+        context.getRequest().getSession().setAttribute(MFA_PENDING_SESSION_ATTRIBUTE, pending);
+        AuditLog.event(AuditEvent.SECURITY, "mfa.challenge").setUser(AuditLog.getUserId(principal))
+                .detail("provider", Mfa.getProvider().getClass().getSimpleName()).record();
+        return new ForwardResolution(getMfaPage());
+    }
+
+    protected String getMfaPage() {
+        return "/m/base/actions/user/mfa.jsp";
+    }
+
+    protected PendingMfaLogin getPendingMfaLogin() {
+        Object pending = context.getRequest().getSession().getAttribute(MFA_PENDING_SESSION_ATTRIBUTE);
+        return pending instanceof PendingMfaLogin ? (PendingMfaLogin) pending : null;
+    }
+
+    /** Where the code was sent, for the MFA page. */
+    public String getMfaHint() {
+        PendingMfaLogin pending = getPendingMfaLogin();
+        return pending != null && pending.challenge != null ? pending.challenge.getHint() : null;
+    }
+
+    @Button(list = "mfa-buttons", key = "mfa.verify", order = 1, type = Button.TYPE_PRIMARY)
+    public Resolution verifyMfa() {
+        PendingMfaLogin pending = getPendingMfaLogin();
+        if (pending == null || pending.challenge == null || pending.challenge.isExpired()) {
+            context.getRequest().getSession().removeAttribute(MFA_PENDING_SESSION_ATTRIBUTE);
+            SessionMessages.addErrorMessage(ElementsThreadLocals.getText("mfa.expired"));
+            return authenticate();
+        }
+        Object principal = pending.info.getPrincipals().getPrimaryPrincipal();
+        if (Mfa.getProvider().verify(pending.challenge, mfaCode)) {
+            AuditLog.event(AuditEvent.SECURITY, "mfa.verify").setUser(AuditLog.getUserId(principal)).record();
+            return completeMfaLogin(pending);
+        }
+        pending.challenge.recordFailedAttempt();
+        AuditLog.event(AuditEvent.SECURITY, "mfa.verify").setUser(AuditLog.getUserId(principal))
+                .setOutcome(AuditEvent.Outcome.FAILURE).detail("failedAttempts", pending.challenge.getFailedAttempts())
+                .record();
+        if (pending.challenge.getFailedAttempts() >= Mfa.MAX_FAILED_ATTEMPTS) {
+            context.getRequest().getSession().removeAttribute(MFA_PENDING_SESSION_ATTRIBUTE);
+            SessionMessages.addErrorMessage(ElementsThreadLocals.getText("too.many.attempts.retry.later"));
+            return authenticate();
+        }
+        SessionMessages.addErrorMessage(ElementsThreadLocals.getText("mfa.wrong.code"));
+        return new ForwardResolution(getMfaPage());
+    }
+
+    @Button(list = "mfa-buttons", key = "mfa.resend", order = 2)
+    public Resolution resendMfa() {
+        PendingMfaLogin pending = getPendingMfaLogin();
+        if (pending == null || pending.challenges >= Mfa.MAX_CHALLENGES) {
+            context.getRequest().getSession().removeAttribute(MFA_PENDING_SESSION_ATTRIBUTE);
+            SessionMessages.addErrorMessage(ElementsThreadLocals.getText("mfa.expired"));
+            return authenticate();
+        }
+        Serializable principal = (Serializable) pending.info.getPrincipals().getPrimaryPrincipal();
+        try {
+            MfaChallenge challenge = Mfa.getProvider().startChallenge(principal, getMfaContext());
+            if (challenge != null) {
+                pending.challenge = challenge;
+                pending.challenges++;
+            }
+        } catch (Exception e) {
+            logger.error("Could not resend the second factor code", e);
+            SessionMessages.addErrorMessage(ElementsThreadLocals.getText("mfa.failed"));
+        }
+        return new ForwardResolution(getMfaPage());
+    }
+
+    protected Resolution completeMfaLogin(PendingMfaLogin pending) {
+        context.getRequest().getSession().removeAttribute(MFA_PENDING_SESSION_ATTRIBUTE);
+        Subject subject = SecurityUtils.getSubject();
+        subject.login(new MfaVerifiedToken(pending.info, pending.rememberMe));
+        logger.info("User {} login with multi-factor authentication", ShiroUtils.getUserId(subject));
+        String name = StringUtils.defaultIfEmpty(userName, String.valueOf(ShiroUtils.getUserId(subject)));
+        SessionMessages.addInfoMessage(ElementsThreadLocals.getText("user._.logged.in.successfully", name));
+        return redirectToReturnUrl();
     }
 
     //**************************************************************************
@@ -639,7 +791,8 @@ public abstract class LoginAction extends AbstractActionBean {
         try {
             portofinoRealm.changePassword(principal, pwd, newPassword);
             LoginThrottling.recordSuccess(LoginAttemptLimiter.PASSWORD_CHANGE, userId);
-            if(subject.isRemembered()) {
+            //With MFA, logging in again with the password only would bypass the second factor
+            if(subject.isRemembered() && !Mfa.isEnabled()) {
                 UsernamePasswordToken usernamePasswordToken =
                         new UsernamePasswordToken(getRememberedUserName(principal), newPassword);
                 usernamePasswordToken.setRememberMe(true);
