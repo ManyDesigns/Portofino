@@ -429,6 +429,25 @@ mfa.provider.class = com.example.TotpMfaProvider
 The class needs a public constructor taking the application's `Configuration`, or a no-argument one; it can also
 be set with `Mfa.setProvider(...)`. The page is `/m/base/actions/user/mfa.jsp` (`LoginAction.getMfaPage()`).
 
+## Password policy and expiring links ##
+
+New passwords (sign up, password reset, password change) follow a policy based on NIST SP 800-63B, **enabled by
+default**: at least 12 characters (`password.policy.min.length`) and at most 128, not a common password, not the user
+name or email, not a single repeated character; no composition rules. `password.policy.enabled = false` restores the
+rules of earlier versions (at least 8 characters, not only letters). Custom rules implement
+`com.manydesigns.portofino.shiro.PasswordPolicy` and are configured with `password.policy.class` (or
+`PasswordPolicies.setPolicy(...)`). The list of common passwords is
+`com/manydesigns/portofino/shiro/common-passwords.txt`; a policy can check a larger list, e.g. the Have I Been Pwned
+range API.
+
+Password reset and sign up confirmation links now expire, **by default** after 60 minutes
+(`password.reset.token.validity.minutes`) and 48 hours (`signup.token.validity.hours`). The expiration is part of
+the token (`<random>-<epoch seconds>`, 43 characters), so no database column is needed; the token column must hold
+it. `Security.groovy` must create the tokens with `OneTimeTokens.newPasswordResetToken()` (in
+`generateOneTimeToken`) and `OneTimeTokens.newSignUpToken()` (in `saveSelfRegisteredUser`) instead of
+`RandomUtil.createRandomId()`, as demo-tt and the wizard do. Links created before the upgrade, without expiration,
+are rejected: users request a new one. `one.time.token.expiration.enabled = false` disables expiration.
+
 ## Password hashing ##
 
 Applications created with earlier versions hash passwords with an unsalted digest (MD5, SHA-1, SHA-256, SHA-512)

@@ -22,6 +22,9 @@ package com.manydesigns.portofino.actions.user;
 
 import com.github.cage.Cage;
 import com.manydesigns.elements.ElementsThreadLocals;
+import com.manydesigns.elements.forms.FieldSet;
+import com.manydesigns.elements.fields.PasswordField;
+import com.manydesigns.elements.FormElement;
 import com.manydesigns.elements.Mode;
 import com.manydesigns.elements.forms.Form;
 import com.manydesigns.elements.forms.FormBuilder;
@@ -31,6 +34,8 @@ import com.manydesigns.elements.util.SecurityUtil;
 import com.manydesigns.portofino.PortofinoProperties;
 import com.manydesigns.portofino.audit.AuditEvent;
 import com.manydesigns.portofino.audit.AuditLog;
+import com.manydesigns.portofino.shiro.OneTimeTokens;
+import com.manydesigns.portofino.shiro.PasswordPolicies;
 import com.manydesigns.portofino.shiro.mfa.Mfa;
 import com.manydesigns.portofino.shiro.mfa.MfaChallenge;
 import com.manydesigns.portofino.shiro.mfa.MfaContext;
@@ -550,7 +555,17 @@ public abstract class LoginAction extends AbstractActionBean {
             return redirectToReturnUrl();
         }
 
+        if (OneTimeTokens.isExpired(token)) {
+            return expiredTokenResolution("password.reset", "the.password.reset.link.is.no.longer.active");
+        }
         return new ForwardResolution("/m/base/actions/user/resetPassword.jsp");
+    }
+
+    protected Resolution expiredTokenResolution(String auditAction, String messageKey) {
+        AuditLog.event(AuditEvent.SECURITY, auditAction).setOutcome(AuditEvent.Outcome.DENIED)
+                .detail("reason", "expired link").record();
+        SessionMessages.addErrorMessage(ElementsThreadLocals.getText(messageKey));
+        return authenticate();
     }
 
     public Resolution resetPassword2() {
@@ -573,6 +588,9 @@ public abstract class LoginAction extends AbstractActionBean {
             return new ForwardResolution("/m/base/actions/user/resetPassword.jsp");
         }
 
+        if (OneTimeTokens.isExpired(this.token)) {
+            return expiredTokenResolution("password.reset", "the.password.reset.link.is.no.longer.active");
+        }
         PasswordResetToken token = new PasswordResetToken(this.token, newPassword);
         try {
             subject.login(token);
@@ -723,6 +741,13 @@ public abstract class LoginAction extends AbstractActionBean {
             return redirectToReturnUrl();
         }
 
+        if (OneTimeTokens.isExpired(this.token)) {
+            AuditLog.event(AuditEvent.SECURITY, "signup.confirm").setOutcome(AuditEvent.Outcome.DENIED)
+                    .detail("reason", "expired link").record();
+            SessionMessages.addErrorMessage(
+                    ElementsThreadLocals.getText("the.sign.up.confirmation.link.is.no.longer.active"));
+            return signUp();
+        }
         SignUpToken token = new SignUpToken(this.token);
         try {
             subject.login(token);
@@ -748,7 +773,21 @@ public abstract class LoginAction extends AbstractActionBean {
     }
 
     protected boolean validateSignUpPassword(List<String> errorMessages) {
-        return true;
+        boolean valid = true;
+        for(FieldSet fieldSet : signUpForm) {
+            for(FormElement element : fieldSet) {
+                if(element instanceof PasswordField) {
+                    PasswordField field = (PasswordField) element;
+                    List<String> fieldErrors = new ArrayList<String>();
+                    if(!PasswordPolicies.check(field.getStringValue(), null, fieldErrors)) {
+                        field.getErrors().addAll(fieldErrors);
+                        errorMessages.addAll(fieldErrors);
+                        valid = false;
+                    }
+                }
+            }
+        }
+        return valid;
     }
 
     //**************************************************************************
@@ -827,20 +866,11 @@ public abstract class LoginAction extends AbstractActionBean {
     // Utility methods
     //**************************************************************************
 
+    /**
+     * Checks a new password with the password policy (see PasswordPolicies).
+     */
     protected boolean checkPasswordStrength(String password, List<String> errorMessages) {
-        if (password == null) {
-            errorMessages.add(ElementsThreadLocals.getText("null.password"));
-            return false;
-        }
-        if (password.length() < 8) {
-            errorMessages.add(ElementsThreadLocals.getText("password.too.short", 8));
-            return false;
-        }
-        if (StringUtils.isAlpha(password)) {
-            errorMessages.add(ElementsThreadLocals.getText("password.only.letters"));
-            return false;
-        }
-        return true;
+        return PasswordPolicies.check(password, null, errorMessages);
     }
 
     protected Resolution redirectToReturnUrl() {

@@ -355,7 +355,7 @@ public class Security extends AbstractPortofinoRealm {
         }
         Session session = persistence.getSession(databaseName);
         user = (Serializable) session.get(userTableEntityName, user[userIdProperty]);
-        String token = RandomUtil.createRandomId(20);
+        String token = OneTimeTokens.newPasswordResetToken();
         user[userTokenProperty] = token;
         session.update(userTableEntityName, (Object) user);
         session.transaction.commit();
@@ -375,7 +375,7 @@ public class Security extends AbstractPortofinoRealm {
             persistentUser[userEmailProperty] = theUser.email;
         }
 
-        String token = RandomUtil.createRandomId(20);
+        String token = OneTimeTokens.newSignUpToken();
         persistentUser[userTokenProperty] = token;
 
         try {

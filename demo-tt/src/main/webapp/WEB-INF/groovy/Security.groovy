@@ -12,6 +12,7 @@ import com.manydesigns.portofino.reflection.TableAccessor
 import com.manydesigns.portofino.shiro.AbstractPortofinoRealm
 import com.manydesigns.portofino.shiro.ExistingUserException
 import com.manydesigns.portofino.shiro.LegacyPasswordHash
+import com.manydesigns.portofino.shiro.OneTimeTokens
 import com.manydesigns.portofino.shiro.PasswordResetToken
 import com.manydesigns.portofino.shiro.SignUpToken
 import com.manydesigns.portofino.shiro.google.GoogleToken
@@ -320,7 +321,7 @@ class Security extends AbstractPortofinoRealm {
         }
 
         logger.debug("Marking registration ip and date");
-        String token = RandomUtil.createRandomId();
+        String token = OneTimeTokens.newSignUpToken();
         def now = new Date()
         principal.password = encryptPassword(principal.password);
         principal.token = token;
@@ -353,7 +354,7 @@ class Security extends AbstractPortofinoRealm {
     @Override
     String generateOneTimeToken(Serializable principal) {
         Session session = persistence.getSession("tt");
-        String token = RandomUtil.createRandomId();
+        String token = OneTimeTokens.newPasswordResetToken();
         principal.token = token;
         session.save("users", (Object)principal);
         session.getTransaction().commit();
