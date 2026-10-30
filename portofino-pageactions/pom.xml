@@ -12,6 +12,13 @@
     <packaging>jar</packaging>
     <url>https://www.manydesigns.com</url>
     <dependencies>
+        <!-- Argon2id password hashing (MigratingPasswordService); otherwise only a runtime dependency of shiro-core -->
+        <dependency>
+            <groupId>org.apache.shiro.crypto</groupId>
+            <artifactId>shiro-hashes-argon2</artifactId>
+            <version>${shiro.version}</version>
+            <scope>compile</scope>
+        </dependency>
         <dependency>
             <groupId>com.manydesigns</groupId>
             <artifactId>portofino-base</artifactId>

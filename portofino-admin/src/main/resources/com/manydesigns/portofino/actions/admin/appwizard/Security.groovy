@@ -12,9 +12,6 @@ import com.manydesigns.portofino.reflection.TableAccessor
 import com.manydesigns.portofino.shiro.google.GoogleToken
 import com.manydesigns.portofino.util.PkHelper
 import org.apache.commons.lang3.StringUtils
-import org.apache.shiro.crypto.hash.DefaultHashService
-import org.apache.shiro.crypto.hash.HashService
-import org.apache.shiro.crypto.hash.format.HashFormat
 import org.hibernate.Criteria
 import org.hibernate.Query
 import org.hibernate.Session
@@ -50,25 +47,16 @@ public class Security extends AbstractPortofinoRealm {
 
     protected String adminGroupName = "$adminGroupName";
 
-    ////Password Hashing
-    protected int hashIterations = $hashIterations;
-    protected String hashAlgorithm = $hashAlgorithm;
-    protected HashFormat hashFormat = $hashFormat;
-
     @Inject(DatabaseModule.PERSISTENCE)
     Persistence persistence;
 
     public Security() {
-        if(!"plaintext".equals(hashAlgorithm)) {
-            HashService hashService = new DefaultHashService();
-            hashService.setHashIterations(hashIterations);
-            hashService.setHashAlgorithmName(hashAlgorithm);
-            hashService.setGeneratePublicSalt(false); //to enable salting, set this to true and/or call setPrivateSalt
-            //Also, if using a public salt, you should uncomment the following, otherwise different Security.groovy
-            //instances will fail to match credentials stored in the database
-            //hashFormat = new Shiro1CryptFormat()
-            setup(hashService, hashFormat);
-        }
+        //Password hashing: new passwords are hashed with Argon2id. With setupPasswordHashing(legacy...), existing
+        //hashes in a legacy format are verified and replaced with Argon2id hashes at the next login (see
+        //updatePasswordHash); the password column must hold at least 128 characters.
+        //setupLegacyPasswordHashing(legacy) keeps using the weak legacy format: use it only while the column is
+        //too short.
+        ${passwordHashingSetup};
     }
 
     @Override
@@ -297,6 +285,17 @@ public class Security extends AbstractPortofinoRealm {
 
     String encryptPassword(String password) {
         return passwordService.encryptPassword(password);
+    }
+
+    @Override
+    void updatePasswordHash(Serializable user, String passwordHash) {
+        if(StringUtils.isEmpty(userTableEntityName)) {
+            throw new UnsupportedOperationException("Users table is not configured");
+        }
+        Session session = persistence.getSession(databaseName);
+        def savedUser = session.load(userTableEntityName, user[userIdProperty] as Serializable);
+        savedUser[passwordProperty] = passwordHash;
+        session.transaction.commit();
     }
 
     Map<Serializable, String> getUsers() {

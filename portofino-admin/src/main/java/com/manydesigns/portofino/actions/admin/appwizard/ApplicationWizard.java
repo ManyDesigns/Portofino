@@ -151,7 +151,12 @@ public class ApplicationWizard extends AbstractPageAction {
     protected String userTokenProperty;
     protected String userIdProperty;
     protected String userPasswordProperty;
-    protected String encryptionAlgorithm;
+    /** How the existing passwords of the users table are hashed; new passwords are hashed with Argon2id. */
+    protected String encryptionAlgorithm = ARGON2ID;
+
+    public static final String ARGON2ID = "argon2id:argon2id";
+    /** Minimum length of the password column to store Argon2id hashes. */
+    public static final int MIN_PASSWORD_COLUMN_LENGTH = 128;
     protected String groupIdProperty;
     protected String groupNameProperty;
     protected String groupLinkProperty;
@@ -602,6 +607,10 @@ public class ApplicationWizard extends AbstractPageAction {
 
         DefaultSelectionProvider algoSelectionProvider = new DefaultSelectionProvider("");
         algoSelectionProvider.appendOption(
+                ARGON2ID,
+                ElementsThreadLocals.getText("argon2id.recommended"),
+                true);
+        algoSelectionProvider.appendOption(
                 "plaintext:plaintext",
                 ElementsThreadLocals.getText("plain.text"),
                 true);
@@ -628,6 +637,14 @@ public class ApplicationWizard extends AbstractPageAction {
         algoSelectionProvider.appendOption(
                 "SHA-256:hex",
                 ElementsThreadLocals.getText("sha256.hex.encoded"),
+                true);
+        algoSelectionProvider.appendOption(
+                "SHA-512:base64",
+                ElementsThreadLocals.getText("sha512.base64.encoded"),
+                true);
+        algoSelectionProvider.appendOption(
+                "SHA-512:hex",
+                ElementsThreadLocals.getText("sha512.hex.encoded"),
                 true);
         try {
             ClassAccessor classAccessor = JavaClassAccessor.getClassAccessor(getClass());
@@ -1139,16 +1156,7 @@ public class ApplicationWizard extends AbstractPageAction {
         bindings.put("userLinkProperty", StringUtils.defaultString(userLinkProperty));
         bindings.put("adminGroupName", StringUtils.defaultString(adminGroupName));
 
-        bindings.put("hashIterations", "1");
-        String[] algoAndEncoding = encryptionAlgorithm.split(":");
-        bindings.put("hashAlgorithm", '"' + algoAndEncoding[0] + '"');
-        if(algoAndEncoding[1].equals("plaintext")) {
-            bindings.put("hashFormat", "null");
-        } else if(algoAndEncoding[1].equals("hex")) {
-            bindings.put("hashFormat", "new org.apache.shiro.crypto.hash.format.HexFormat()");
-        } else if(algoAndEncoding[1].equals("base64")) {
-            bindings.put("hashFormat", "new org.apache.shiro.crypto.hash.format.Base64Format()");
-        }
+        bindings.put("passwordHashingSetup", getPasswordHashingSetup());
 
         File gcp = (File) context.getServletContext().getAttribute(BaseModule.GROOVY_CLASS_PATH);
         try(FileWriter fw = new FileWriter(new File(gcp, "Security.groovy"))) {
@@ -1711,6 +1719,37 @@ public class ApplicationWizard extends AbstractPageAction {
     }
 
     @Label("password.encryption.algorithm")
+    /**
+     * Returns the code that configures password hashing in the generated Security.groovy: Argon2id for new
+     * passwords, with the verification and migration of the existing hashes in the chosen legacy format; if the
+     * password column is too short for Argon2id hashes, the legacy format only.
+     */
+    protected String getPasswordHashingSetup() {
+        String algorithm = StringUtils.defaultIfBlank(encryptionAlgorithm, ARGON2ID);
+        if(ARGON2ID.equals(algorithm)) {
+            return "setupPasswordHashing()";
+        }
+        String[] algoAndEncoding = algorithm.split(":");
+        String legacy;
+        if("plaintext".equals(algoAndEncoding[1])) {
+            legacy = "LegacyPasswordHash.plaintext()";
+        } else {
+            legacy = "new LegacyPasswordHash(\"" + algoAndEncoding[0] + "\", LegacyPasswordHash.Encoding." +
+                     algoAndEncoding[1].toUpperCase() + ")";
+        }
+        Integer length = null;
+        if(userTable != null && userPasswordProperty != null) {
+            Column column = DatabaseLogic.findColumnByPropertyName(userTable, userPasswordProperty);
+            length = column != null ? column.getLength() : null;
+        }
+        if(length != null && length < MIN_PASSWORD_COLUMN_LENGTH) {
+            SessionMessages.addWarningMessage(ElementsThreadLocals.getText(
+                    "password.column.too.short._._", userPasswordProperty, MIN_PASSWORD_COLUMN_LENGTH));
+            return "setupLegacyPasswordHashing(" + legacy + ")";
+        }
+        return "setupPasswordHashing(" + legacy + ")";
+    }
+
     public String getEncryptionAlgorithm() {
         return encryptionAlgorithm;
     }

@@ -11,10 +11,10 @@ import com.manydesigns.portofino.persistence.Persistence
 import com.manydesigns.portofino.reflection.TableAccessor
 import com.manydesigns.portofino.shiro.AbstractPortofinoRealm
 import com.manydesigns.portofino.shiro.ExistingUserException
+import com.manydesigns.portofino.shiro.LegacyPasswordHash
 import com.manydesigns.portofino.shiro.PasswordResetToken
 import com.manydesigns.portofino.shiro.SignUpToken
 import com.manydesigns.portofino.shiro.google.GoogleToken
-import org.apache.shiro.crypto.hash.Sha512Hash
 import org.hibernate.Criteria
 import org.hibernate.Session
 import org.hibernate.criterion.Restrictions
@@ -30,6 +30,14 @@ class Security extends AbstractPortofinoRealm {
     public static final String PROJECT_MANAGER_GROUP_NAME = "project-manager";
 
     private static final Logger logger = LoggerFactory.getLogger(Security.class);
+
+    Security() {
+        //New passwords are hashed with Argon2id. Existing SHA-512 hashes (and the SHA-1 hash of the initial admin
+        //user) are verified and replaced with Argon2id hashes at the next login.
+        setupPasswordHashing(
+                new LegacyPasswordHash("SHA-512", LegacyPasswordHash.Encoding.HEX),
+                new LegacyPasswordHash("SHA-1", LegacyPasswordHash.Encoding.HEX))
+    }
 
     @Inject(DatabaseModule.PERSISTENCE)
     Persistence persistence;
@@ -52,7 +60,6 @@ class Security extends AbstractPortofinoRealm {
             plainTextPassword = new String(usernamePasswordToken.password);
         }
 
-        String encryptedPassword = encryptPassword(plainTextPassword);
         Session session = persistence.getSession("tt");
 
         Criteria criteria = session.createCriteria("users");
@@ -62,17 +69,23 @@ class Security extends AbstractPortofinoRealm {
 
         if (principal == null) {
             throw new UnknownAccountException("Unknown user");
-        } else if (!encryptedPassword.equals(principal.password)) {
+        } else if (!passwordService.passwordsMatch(plainTextPassword, principal.password)) {
             throw new IncorrectCredentialsException("Wrong password");
         } else if (principal.validated == null) {
             throw new DisabledAccountException("User not validated");
         } else {
+            String upgradedHash = getUpgradedPasswordHash(plainTextPassword, principal.password);
+            if (upgradedHash != null) {
+                logger.info("Upgrading the password hash of user {}", principal.id);
+                principal.password = upgradedHash;
+            }
             logger.debug("Updating access fields.");
             updateAccess(principal, new Date());
             session.update("users", (Object)principal);
             session.getTransaction().commit();
         }
 
+        //The password has been verified above: return it as credentials
         SimpleAuthenticationInfo info =
                 new SimpleAuthenticationInfo(
                         cleanUser(principal), plainTextPassword.toCharArray(), getName());
@@ -206,11 +219,6 @@ class Security extends AbstractPortofinoRealm {
         cleanUser
     }
 
-    String encryptPassword(String plainText) {
-        Sha512Hash sha1Hash = new Sha512Hash(plainText);
-        String encrypted = sha1Hash.toHex();
-        return encrypted;
-    }
 
     @Override
     boolean supports(AuthenticationToken token) {
@@ -331,17 +339,14 @@ class Security extends AbstractPortofinoRealm {
 
     @Override
     void changePassword(Serializable user, String oldPassword, String newPassword) {
-        String encryptedOldPassword = encryptPassword(oldPassword);
-        String encryptedNewPassword = encryptPassword(newPassword);
+        //Salted hashes cannot be compared in a query: load the user and verify the old password
         def session = persistence.getSession("tt");
-        def q = session.createQuery(
-                "update users set password = :newPassword where id = :id and password = :oldPassword");
-        q.setParameter("newPassword", encryptedNewPassword);
-        q.setParameter("oldPassword", encryptedOldPassword);
-        q.setParameter("id", user.id);
-        if(q.executeUpdate() != 1) {
+        def persistentUser = session.get("users", user.id);
+        if (persistentUser == null || !passwordService.passwordsMatch(oldPassword, persistentUser.password)) {
             throw new IncorrectCredentialsException("Password not changed");
         }
+        persistentUser.password = encryptPassword(newPassword);
+        session.update("users", (Object)persistentUser);
         session.getTransaction().commit();
     }
 
