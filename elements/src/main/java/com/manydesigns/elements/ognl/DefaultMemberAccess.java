@@ -32,6 +32,8 @@ package com.manydesigns.elements.ognl;
 
 import ognl.MemberAccess;
 import ognl.OgnlContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.*;
 import java.util.*;
@@ -57,6 +59,8 @@ import java.util.*;
  */
 public class DefaultMemberAccess implements MemberAccess
 {
+    private static final Logger logger = LoggerFactory.getLogger(DefaultMemberAccess.class);
+
     /**
      * Packages whose classes are never accessible, except for the classes in ALLOWED_CLASSES.
      */
@@ -179,6 +183,9 @@ public class DefaultMemberAccess implements MemberAccess
     public boolean isAccessible(OgnlContext context, Object target, Member member, String propertyName)
     {
         if (isDenied(member)) {
+            //Either an attempt to inject an expression or an expression that needs to be rewritten
+            logger.warn("Denied access to {}.{} from an OGNL expression",
+                    member.getDeclaringClass().getName(), member.getName());
             return false;
         }
         int         modifiers = member.getModifiers();
