@@ -179,6 +179,12 @@ Only relevant for code using commons-fileupload directly: `setSizeMax()` and `se
 - `RandomUtil.createRandomId()` now uses `SecureRandom`. The ids keep the same length and alphabet, but they can no
   longer be predicted, which matters because the `Security.groovy` templates use them as password reset and
   registration tokens. Applications with their own token generation should use `SecureRandom` too.
+- Multipart requests (file uploads) with more than 1000 parts (form fields and files) are rejected, to protect
+  against denial of service with requests made of many small parts. Forms with more fields can raise the limit with
+  the `FileUpload.MaximumPartCount` context parameter in `web.xml` (`-1` disables it), like Stripes'
+  `FileUpload.MaximumPostSize`. The temporary files of rejected uploads are now deleted.
+- After login, Shiro 2.2 replaces the session with a new one (session fixation protection), keeping its attributes.
+  Code that stores the session id or the `HttpSession` object across the login must get it again.
 - `portofino-base` declares the Jakarta JSTL API (`jakarta.servlet.jsp.jstl-api`), which the GlassFish JSTL
   implementation doesn't bring transitively.
 
