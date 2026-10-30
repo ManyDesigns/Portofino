@@ -24,7 +24,7 @@
             <mde:write name="actionBean" property="form"/>
             <input type="hidden" name="returnUrl" value="<c:out value="${actionBean.returnUrl}"/>"/>
             <input type="hidden" name="popup" value="true" />
-            <input type="hidden" name="popupCloseCallback" value="${actionBean.popupCloseCallback}" />
+            <input type="hidden" name="popupCloseCallback" value="<c:out value="${actionBean.popupCloseCallback}"/>" />
             <div class="form-group">
                 <div class="col-md-offset-2 col-md-10">
                     <portofino:buttons list="crud-create" />

@@ -32,8 +32,8 @@
             <ul class="calendars">
                 <c:forEach var="calendar" items="${actionBean.calendars}">
                     <li>
-                        <div style="background-color: ${calendar.backgroundHtmlColor};">&nbsp;</div>
-                        ${calendar.name}
+                        <div style="background-color: <c:out value="${calendar.backgroundHtmlColor}"/>;">&nbsp;</div>
+                        <c:out value="${calendar.name}"/>
                     </li>
                 </c:forEach>
             </ul>

@@ -23,6 +23,7 @@ package com.manydesigns.elements.util;
 import com.manydesigns.elements.ElementsThreadLocals;
 import com.manydesigns.elements.xml.XhtmlBuffer;
 import com.manydesigns.elements.xml.XhtmlFragment;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.text.StrTokenizer;
 import org.joda.time.DateTime;
@@ -371,6 +372,21 @@ public class Util {
 
     public static String replaceBadUnicodeCharactersWithHtmlEntities(String source) {
         return replaceBadUnicodeCharactersWithHtmlEntities(source, new StringBuilder()).toString();
+    }
+
+    /**
+     * Escapes a string to be written as HTML text or in a quoted HTML attribute value.
+     */
+    public static String escapeHtml(String str) {
+        return StringEscapeUtils.escapeHtml(str);
+    }
+
+    /**
+     * Escapes a string to be written inside a JavaScript string literal (single or double quoted). In an HTML
+     * attribute (e.g. onclick), the result must also be escaped with escapeHtml.
+     */
+    public static String escapeJavaScript(String str) {
+        return StringEscapeUtils.escapeJavaScript(str);
     }
 
     public static String writeFormattedText(String str, boolean highlightLinks) {

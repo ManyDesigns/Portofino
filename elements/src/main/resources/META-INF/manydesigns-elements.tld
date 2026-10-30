@@ -113,4 +113,14 @@
         <function-class>com.manydesigns.elements.util.Util</function-class>
         <function-signature>java.lang.String writeFormattedText(java.lang.String,boolean))</function-signature>
     </function>
+    <function>
+        <name>escapeHtml</name>
+        <function-class>com.manydesigns.elements.util.Util</function-class>
+        <function-signature>java.lang.String escapeHtml(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <name>escapeJavaScript</name>
+        <function-class>com.manydesigns.elements.util.Util</function-class>
+        <function-signature>java.lang.String escapeJavaScript(java.lang.String)</function-signature>
+    </function>
 </taglib>

@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" pageEncoding="UTF-8"
+%><%@ page import="com.manydesigns.elements.util.Util"
 %><%@ taglib prefix="c" uri="jakarta.tags.core"
 %><%@ taglib prefix="stripes" uri="http://stripes.sourceforge.net/stripes-dynattr.tld"
 %><%@ taglib prefix="mde" uri="/manydesigns-elements"
@@ -14,9 +15,9 @@
 <body>
     <div class="container">
     <% if(request.getParameter("images-only") == null) { %>
-        <form action="${pageContext.request.contextPath}${actionBean.context.actionPath}">
+        <form action="<c:out value="${pageContext.request.contextPath}${actionBean.context.actionPath}"/>">
             <input type="hidden" name="returnUrl"
-                   value='<%= request.getContextPath() + actionBean.getContext().getActionPath() + "?" + request.getQueryString() %>' />
+                   value="<%= Util.escapeHtml(request.getContextPath() + actionBean.getContext().getActionPath() + "?" + request.getQueryString()) %>" />
             <input type="hidden" name="CKEditorFuncNum" value='${actionBean.CKEditorFuncNum}' />
             <fmt:message key="pages"/>:
             <button class="btn" type="submit" name="browsePages" role="button" aria-disabled="false">

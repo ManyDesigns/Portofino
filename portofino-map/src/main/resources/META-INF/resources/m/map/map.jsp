@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ taglib prefix="mde" uri="/manydesigns-elements"%>
 <%@ taglib prefix="stripes" uri="http://stripes.sourceforge.net/stripes.tld"%>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <jsp:useBean id="actionBean" scope="request" type="com.manydesigns.portofino.pageactions.map.MapAction"/>
@@ -43,7 +44,7 @@
                 attribution: '&copy; <a target="_blank" href="http://osm.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(map);
 
-            $.get("${pageContext.request.contextPath}${actionBean.context.actionPath}?getJsonMarkers", function(data, status){
+            $.get("${mde:escapeJavaScript(pageContext.request.contextPath.concat(actionBean.context.actionPath))}?getJsonMarkers", function(data, status){
                 json = data;
 
                 for( var i in  data.markers){

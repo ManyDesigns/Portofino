@@ -185,6 +185,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction {
     //--------------------------------------------------------------------------
 
     protected String popupCloseCallback;
+    protected static final Pattern POPUP_CLOSE_CALLBACK_PATTERN = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
 
     //--------------------------------------------------------------------------
     // UI forms
@@ -2930,6 +2931,11 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction {
     }
 
     public void setPopupCloseCallback(String popupCloseCallback) {
+        //The callback is written in a script by popup/close.jsp: only accept a function name
+        if (popupCloseCallback != null && !POPUP_CLOSE_CALLBACK_PATTERN.matcher(popupCloseCallback).matches()) {
+            logger.warn("Invalid popup close callback: {}", popupCloseCallback);
+            popupCloseCallback = null;
+        }
         this.popupCloseCallback = popupCloseCallback;
     }
 

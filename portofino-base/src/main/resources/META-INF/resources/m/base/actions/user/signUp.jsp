@@ -19,7 +19,7 @@
                 <div class="input-group" >
                     <input id="captcha" name="captchaText" type="text" autocomplete="off" class="form-control input-sm" />
                     <span class="input-group-btn">
-                        <a onclick="$('#captcha-image').attr('src', '${pageContext.request.contextPath}${actionBean.context.actionPath}?captcha=' + Math.random());"
+                        <a onclick="$('#captcha-image').attr('src', '${mde:escapeHtml(mde:escapeJavaScript(pageContext.request.contextPath.concat(actionBean.context.actionPath)))}?captcha=' + Math.random());"
                            class="btn btn-default btn-sm" >
                             <em class="glyphicon glyphicon-refresh"></em>
                         </a>

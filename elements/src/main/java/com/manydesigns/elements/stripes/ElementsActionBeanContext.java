@@ -56,6 +56,11 @@ public class ElementsActionBeanContext extends ActionBeanContext {
         if (actionPath == null) {
             actionPath = ServletUtils.getPath(request);
         }
+        if (actionPath.indexOf(';') >= 0) {
+            //Path parameters (;name=value) are not used by the application, but they are written to pages and links
+            //with the action path, so they could be used to inject markup or scripts
+            actionPath = ServletUtils.removePathParameters(actionPath);
+        }
         this.actionPath = actionPath;
     }
 
