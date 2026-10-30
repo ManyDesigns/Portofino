@@ -18,6 +18,11 @@ public class SecurityUtil {
             return false;
         }
 
+        //Protocol-relative URLs (//host/path) point to another host; browsers treat backslashes as slashes
+        if (strUrl == null || strUrl.startsWith("//") || strUrl.indexOf('\\') >= 0) {
+            return false;
+        }
+
         try {
             URI uri= new URI(strUrl);
             if( uri.isAbsolute() ){
