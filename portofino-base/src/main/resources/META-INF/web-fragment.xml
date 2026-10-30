@@ -15,6 +15,18 @@
         </listener-class>
     </listener>
 
+    <!-- Security headers; see SecurityHeadersFilter for the init-params to change them -->
+    <filter>
+        <filter-name>PortofinoSecurityHeadersFilter</filter-name>
+        <filter-class>com.manydesigns.portofino.servlets.SecurityHeadersFilter</filter-class>
+        <async-supported>true</async-supported>
+    </filter>
+    <filter-mapping>
+        <filter-name>PortofinoSecurityHeadersFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+        <dispatcher>ERROR</dispatcher>
+    </filter-mapping>
     <!-- Shiro
     <filter>
         <filter-name>ShiroFilter</filter-name>
