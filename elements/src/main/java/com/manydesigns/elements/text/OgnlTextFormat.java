@@ -67,6 +67,15 @@ public class OgnlTextFormat
         return create(expression).format(root);
     }
 
+    /**
+     * Encodes the curly braces of a URL (as %7B and %7D, which is equivalent in a URL), so that it can be used as
+     * literal text in a format. Data from the request (e.g. its path) or from the database must never be
+     * concatenated to a format string as is: a "%{...}" sequence in it would be evaluated as an OGNL expression.
+     */
+    public static String escapeUrl(String url) {
+        return url == null ? null : url.replace("{", "%7B").replace("}", "%7D");
+    }
+
     //**************************************************************************
     // Constructors
     //**************************************************************************

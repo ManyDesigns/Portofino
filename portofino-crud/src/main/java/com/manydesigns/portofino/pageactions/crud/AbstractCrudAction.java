@@ -1355,7 +1355,8 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction {
             XhtmlBuffer xb = new XhtmlBuffer();
             xb.openElement("a");
             xb.addAttribute("class", "sort-link");
-            xb.addAttribute("href", urlBuilder.toString());
+            //The URL contains the request path: escape it, it's going to be parsed as an OgnlTextFormat
+            xb.addAttribute("href", OgnlTextFormat.escapeUrl(urlBuilder.toString()));
             xb.writeNoHtmlEscape("%{label}");
             if(propName.equals(sortProperty)) {
                 xb.openElement("em");
@@ -2234,7 +2235,8 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction {
      */
     protected String getReadLinkExpression() {
         String actionPath = context.getActionPath();
-        StringBuilder sb = new StringBuilder(actionPath);
+        //The action path comes from the request: escape it, the result is parsed as an OgnlTextFormat
+        StringBuilder sb = new StringBuilder(OgnlTextFormat.escapeUrl(actionPath));
         if(!actionPath.endsWith("/")) {
             sb.append("/");
         }
