@@ -20,6 +20,8 @@
 
 package com.manydesigns.portofino.stripes;
 
+import com.manydesigns.portofino.audit.AuditEvent;
+import com.manydesigns.portofino.audit.AuditLog;
 import com.manydesigns.portofino.files.TempFile;
 import com.manydesigns.portofino.files.TempFileService;
 import net.sourceforge.stripes.action.FileBean;
@@ -158,6 +160,8 @@ public class StreamingCommonsMultipartWrapper implements MultipartWrapper {
         } catch (FileUploadFileCountLimitException fcle) {
             disposeFiles();
             logger.warn("Rejected multipart request to {}: {}", request.getRequestURI(), fcle.getMessage());
+            AuditLog.event(AuditEvent.DENIED, "multipart.too-many-parts").setOutcome(AuditEvent.Outcome.DENIED)
+                    .detail("maxPartCount", fcle.getPermitted()).record();
             throw new IOException(fcle.getMessage(), fcle);
         } catch (FileUploadSizeException slee) {
             disposeFiles();

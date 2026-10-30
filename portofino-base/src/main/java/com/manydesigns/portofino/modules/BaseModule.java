@@ -30,6 +30,7 @@
 package com.manydesigns.portofino.modules;
 
 import com.manydesigns.portofino.PortofinoProperties;
+import com.manydesigns.portofino.audit.AuditLog;
 import com.manydesigns.portofino.cache.CacheResetListenerRegistry;
 import com.manydesigns.portofino.di.Inject;
 import com.manydesigns.portofino.files.TempFileService;
@@ -135,6 +136,9 @@ public class BaseModule implements Module {
         //espressioni OGNL arbitrarie, pertanto il security manager può essere disabilitato in sicurezza.
         logger.info("Disabling OGNL security manager");
         OgnlRuntime.setSecurityManager(null);
+
+        logger.debug("Setting up the audit log");
+        AuditLog.configure(configuration);
 
         logger.debug("Installing cache reset listener registry");
         CacheResetListenerRegistry cacheResetListenerRegistry = new CacheResetListenerRegistry();

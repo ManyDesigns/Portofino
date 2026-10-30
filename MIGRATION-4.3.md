@@ -227,6 +227,88 @@ except for the following.
 - **Popups.** `popupCloseCallback` only accepts a JavaScript function name.
 - **Path parameters** (`;name=value` in the URL) are removed from `ActionBeanContext.getActionPath()`.
 
+## Audit log ##
+
+4.3.0 adds an audit log of security events and user actions, for accountability (GDPR art. 5(2), 32) and incident
+handling (NIS2 art. 21). Events are passed to an `AuditSink`, which decides what to record and where.
+
+The default sink, `LoggerAuditSink`, writes each event as a line of JSON, with all its fields and details
+(including values), to the `portofino.audit` logger at INFO level. Without logging configuration the events go to
+the application log; send them to a dedicated file or to a SIEM, with a defined retention, e.g. with Logback (see
+`demo-tt/src/main/resources/logback.xml`):
+
+```xml
+<appender name="AUDIT" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${catalina.base:-.}/logs/myapp-audit.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+        <fileNamePattern>${catalina.base:-.}/logs/myapp-audit.%d{yyyy-MM-dd}.log</fileNamePattern>
+        <maxHistory>365</maxHistory>
+    </rollingPolicy>
+    <encoder><pattern>%msg%n</pattern></encoder>
+</appender>
+<logger name="portofino.audit" additivity="false" level="INFO">
+    <appender-ref ref="AUDIT"/>
+</logger>
+```
+
+Example of event:
+
+```json
+{"timestamp":"2026-10-30T10:15:30.123Z","category":"security","action":"login","outcome":"FAILURE","user":"ada","remoteAddress":"10.0.0.5","method":"POST","uri":"/myapp/login","details":{"authentication":"UsernamePasswordToken","reason":"IncorrectCredentialsException","rememberMe":false}}
+```
+
+Recorded events:
+
+| Category | Action | When |
+|----------|--------|------|
+| `security` | `login` | Login (any method: form, HTTP basic, OpenID, Google, ...), successful or failed. Successful JSON Web Token authentications, which happen at every API request, are not recorded. |
+| `security` | `logout` | Logout. |
+| `security` | `password.reset.request` | Password reset requested (with the email address; outcome FAILURE for unknown addresses). |
+| `security` | `password.reset` | Password reset with the token received by email. |
+| `security` | `password.change` | Password changed by the user. |
+| `security` | `signup`, `signup.confirm` | Self registration and its confirmation. |
+| `action` | event name (e.g. `save`, `update`, `delete`, `bulkDelete`, `updatePagePermissions`) | Execution of any event bound to a button (`@Button`): the user, the page and the outcome (SUCCESS, FAILURE, DENIED). Request parameters are not recorded. |
+| `denied` | `forbidden` | Access denied to an authenticated user. |
+| `denied` | `cross-site.request` | Cross-site request rejected (CSRF). |
+| `denied` | `multipart.too-many-parts` | Upload rejected for too many parts. |
+
+The user is the identifier returned by the realm (`PortofinoRealm.getUserId`). Behind a reverse proxy, configure
+Tomcat's `RemoteIpValve` so that `remoteAddress` is the client's address.
+
+Configuration (`portofino.properties`):
+
+- `audit.enabled`: `false` disables the audit log (default `true`);
+- `audit.sink.class`: the class of a custom sink, with a public no-argument constructor.
+
+A custom sink implements `com.manydesigns.portofino.audit.AuditSink` (it must be thread safe and fast, or write
+asynchronously). To change only which events or fields are written, extend `LoggerAuditSink` and override
+`accept(AuditEvent)` or `toMap(AuditEvent)`, e.g. to keep only security events or to mask some details:
+
+```java
+public class MyAuditSink extends LoggerAuditSink {
+    @Override
+    protected boolean accept(AuditEvent event) {
+        return !AuditEvent.ACTION.equals(event.getCategory());
+    }
+
+    @Override
+    protected Map<String, Object> toMap(AuditEvent event) {
+        Map<String, Object> map = super.toMap(event);
+        map.remove("remoteAddress");
+        return map;
+    }
+}
+```
+
+A sink can also be set from code with `AuditLog.setSink(...)` (e.g. to combine several sinks). Applications record
+their own events with:
+
+```java
+AuditLog.event(AuditEvent.ACTION, "invoice.approve").setTarget("invoices").setKey(id).detail("amount", amount).record();
+```
+
+Events must never contain passwords or tokens.
+
 ## Library versions ##
 
 | Library | 4.2.13 | 4.3.0 |

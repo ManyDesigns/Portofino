@@ -29,6 +29,8 @@ import com.manydesigns.elements.messages.SessionMessages;
 import com.manydesigns.elements.servlet.ServletUtils;
 import com.manydesigns.elements.util.SecurityUtil;
 import com.manydesigns.portofino.PortofinoProperties;
+import com.manydesigns.portofino.audit.AuditEvent;
+import com.manydesigns.portofino.audit.AuditLog;
 import com.manydesigns.portofino.buttons.annotations.Button;
 import com.manydesigns.portofino.di.Inject;
 import com.manydesigns.portofino.modules.BaseModule;
@@ -317,8 +319,13 @@ public abstract class LoginAction extends AbstractActionBean {
                         PortofinoProperties.MAIL_FROM, "example@example.com");
                 sendForgotPasswordEmail(
                         from, email, ElementsThreadLocals.getText("password.reset.confirmation.required"), body);
+                AuditLog.event(AuditEvent.SECURITY, "password.reset.request")
+                        .setUser(AuditLog.getUserId(user)).detail("email", email).record();
             } else {
                 logger.warn("Forgot password request for nonexistent email");
+                AuditLog.event(AuditEvent.SECURITY, "password.reset.request")
+                        .setOutcome(AuditEvent.Outcome.FAILURE).detail("email", email)
+                        .detail("reason", "unknown email").record();
             }
 
             //This is by design, for better security. Always give the successful message even if no mail was sent.
@@ -484,6 +491,7 @@ public abstract class LoginAction extends AbstractActionBean {
             Object user = portofinoRealm.getSelfRegisteredUserClassAccessor().newInstance();
             signUpForm.writeToObject(user);
             String token = portofinoRealm.saveSelfRegisteredUser(user);
+            AuditLog.event(AuditEvent.SECURITY, "signup").setUser(AuditLog.getUserId(user)).record();
 
             String siteUrl = getApplicationBaseUrl();
             String url = siteUrl + context.getActionPath();
@@ -618,12 +626,17 @@ public abstract class LoginAction extends AbstractActionBean {
                 }
             }
             SessionMessages.addInfoMessage(ElementsThreadLocals.getText("password.changed.successfully"));
+            AuditLog.event(AuditEvent.SECURITY, "password.change").record();
         } catch (IncorrectCredentialsException e) {
             logger.warn("User {} password change: Incorrect credentials", portofinoRealm.getUserId(principal));
+            AuditLog.event(AuditEvent.SECURITY, "password.change").setOutcome(AuditEvent.Outcome.FAILURE)
+                    .detail("reason", "wrong password").record();
             SessionMessages.addErrorMessage(ElementsThreadLocals.getText("wrong.password"));
             return new ForwardResolution("/m/base/actions/user/changePassword.jsp");
         } catch (Exception e) {
             logger.error("Password update failed for user " + portofinoRealm.getUserId(principal), e);
+            AuditLog.event(AuditEvent.SECURITY, "password.change").setOutcome(AuditEvent.Outcome.FAILURE)
+                    .detail("reason", e.getClass().getName()).record();
             SessionMessages.addErrorMessage(ElementsThreadLocals.getText("password.change.failed"));
             return new ForwardResolution("/m/base/actions/user/changePassword.jsp");
         }

@@ -20,6 +20,8 @@
 
 package com.manydesigns.portofino.interceptors;
 
+import com.manydesigns.portofino.audit.AuditEvent;
+import com.manydesigns.portofino.audit.AuditLog;
 import com.manydesigns.portofino.buttons.annotations.Button;
 import com.manydesigns.portofino.buttons.annotations.Buttons;
 import com.manydesigns.portofino.modules.BaseModule;
@@ -68,6 +70,12 @@ public class CsrfInterceptor implements Interceptor {
             logger.warn("Rejected cross-site request to {} (event {}, Sec-Fetch-Site: {}, Origin: {}, Referer: {})",
                     request.getRequestURI(), handler.getName(), request.getHeader("Sec-Fetch-Site"),
                     request.getHeader("Origin"), request.getHeader("Referer"));
+            AuditLog.event(AuditEvent.DENIED, "cross-site.request").setOutcome(AuditEvent.Outcome.DENIED)
+                    .detail("event", handler.getName())
+                    .detail("secFetchSite", request.getHeader("Sec-Fetch-Site"))
+                    .detail("origin", request.getHeader("Origin"))
+                    .detail("referer", request.getHeader("Referer"))
+                    .record();
             return new ErrorResolution(HttpServletResponse.SC_FORBIDDEN, "Cross-site request rejected");
         }
         return context.proceed();

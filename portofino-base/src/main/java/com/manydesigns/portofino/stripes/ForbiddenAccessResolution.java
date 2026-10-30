@@ -21,6 +21,8 @@
 package com.manydesigns.portofino.stripes;
 
 import com.manydesigns.portofino.PortofinoProperties;
+import com.manydesigns.portofino.audit.AuditEvent;
+import com.manydesigns.portofino.audit.AuditLog;
 import com.manydesigns.portofino.modules.BaseModule;
 import net.sourceforge.stripes.action.ErrorResolution;
 import net.sourceforge.stripes.action.Resolution;
@@ -66,6 +68,8 @@ public class ForbiddenAccessResolution implements Resolution {
         if (!subject.isAuthenticated()) {
             new AuthenticationRequiredResolution(errorMessage).execute(request, response);
         } else {
+            AuditLog.event(AuditEvent.DENIED, "forbidden").setOutcome(AuditEvent.Outcome.DENIED)
+                    .setMessage(errorMessage).record();
             ServletContext servletContext = request.getServletContext();
             Configuration configuration =
                     (Configuration) servletContext.getAttribute(BaseModule.PORTOFINO_CONFIGURATION);

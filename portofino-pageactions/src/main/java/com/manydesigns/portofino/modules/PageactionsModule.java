@@ -22,6 +22,7 @@ package com.manydesigns.portofino.modules;
 
 import com.manydesigns.elements.util.ElementsFileUtils;
 import com.manydesigns.portofino.PortofinoProperties;
+import com.manydesigns.portofino.audit.AuditAuthenticationListener;
 import com.manydesigns.portofino.cache.CacheResetEvent;
 import com.manydesigns.portofino.cache.CacheResetListener;
 import com.manydesigns.portofino.cache.CacheResetListenerRegistry;
@@ -222,6 +223,7 @@ public class PageactionsModule implements Module {
         WebEnvironment environment = environmentLoader.initEnvironment(servletContext);
         RealmSecurityManager rsm = (RealmSecurityManager) environment.getWebSecurityManager();
         StaleRequestSessionListener.install(rsm);
+        AuditAuthenticationListener.install(rsm);
         logger.debug("Creating SecurityGroovyRealm");
         try {
             String securityGroovy = new File(groovyClasspath, "Security.groovy").toURI().toString();
