@@ -197,6 +197,36 @@ Only relevant for code using commons-fileupload directly: `setSizeMax()` and `se
 - `portofino-base` declares the Jakarta JSTL API (`jakarta.servlet.jsp.jstl-api`), which the GlassFish JSTL
   implementation doesn't bring transitively.
 
+## Security changes ##
+
+4.3.0 (and 4.2.14) fix several vulnerabilities. Most fixes need no changes in applications,
+except for the following.
+
+- **Copied theme files.** Applications created from the archetype have their own `theme/header.jsp`: apply the same
+  changes as the archetype (escape the user's display name with `<c:out value="<%= prettyName %>"/>` and the action
+  path in the `javascript:` links with `Util.escapeJavaScript`/`mde:escapeJavaScript` and `Util.escapeHtml`/
+  `mde:escapeHtml`). Check custom JSPs for request data written without escaping, especially in JavaScript strings
+  and in `onclick`/`href="javascript:..."` attributes.
+- **Links sent by email.** Set `app.url` in `portofino.properties` to the public URL of the application, including
+  the context path (e.g. `https://app.example.com/myapp`), or list the allowed host names in `portofino.hostnames`.
+  Password reset and sign up links are no longer built from the Host header of the request.
+- **CSRF.** Requests coming from other sites to event handlers annotated with `@Button`/`@Buttons` are rejected with
+  403. Links in emails or other sites must not point to button events (e.g. `?delete`); regular page links and
+  the password reset/sign up confirmation links are not affected. Event handlers that modify data should be
+  annotated with `@Button`. The check can be disabled with `csrf.protection.enabled=false`.
+- **Security headers.** All responses have `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`,
+  `Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'`, `Referrer-Policy` and, over
+  HTTPS, `Strict-Transport-Security`. An application that must be embedded in frames of other sites can redeclare
+  the `PortofinoSecurityHeadersFilter` filter in `web.xml` with empty `X-Frame-Options` and
+  `Content-Security-Policy` init-params.
+- **JSON Web Tokens.** Only data classes can be deserialized from the principal of a token. Applications with a
+  custom principal class outside `com.manydesigns` must add its package to `jwt.principal.serialization.filter`
+  (an `ObjectInputFilter` pattern; see `AbstractPortofinoRealm.DEFAULT_JWT_PRINCIPAL_SERIALIZATION_FILTER`).
+  Configure `jwt.secret` with a random value: without it, a new secret is generated at every start.
+- **Return URLs.** `returnUrl` values starting with `//` or containing backslashes are ignored.
+- **Popups.** `popupCloseCallback` only accepts a JavaScript function name.
+- **Path parameters** (`;name=value` in the URL) are removed from `ActionBeanContext.getActionPath()`.
+
 ## Library versions ##
 
 | Library | 4.2.13 | 4.3.0 |
