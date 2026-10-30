@@ -31,6 +31,7 @@ import com.manydesigns.portofino.model.Model;
 import com.manydesigns.portofino.model.database.*;
 import com.manydesigns.portofino.modules.BaseModule;
 import com.manydesigns.portofino.modules.DatabaseModule;
+import com.manydesigns.portofino.persistence.hibernate.AuditEventListener;
 import com.manydesigns.portofino.persistence.hibernate.HibernateConfig;
 import com.manydesigns.portofino.persistence.hibernate.HibernateDatabaseSetup;
 import com.manydesigns.portofino.reflection.TableAccessor;
@@ -333,6 +334,7 @@ public class Persistence {
                         StandardServiceRegistryBuilder registryBuilder =
                                 new StandardServiceRegistryBuilder().applySettings(configuration.getProperties());
                         SessionFactory sessionFactory = configuration.buildSessionFactory(registryBuilder.build());
+                        AuditEventListener.register(sessionFactory, database.getDatabaseName(), this.configuration);
 
                         HibernateDatabaseSetup setup =
                                 new HibernateDatabaseSetup(

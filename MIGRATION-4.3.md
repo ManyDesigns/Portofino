@@ -271,6 +271,17 @@ Recorded events:
 | `denied` | `forbidden` | Access denied to an authenticated user. |
 | `denied` | `cross-site.request` | Cross-site request rejected (CSRF). |
 | `denied` | `multipart.too-many-parts` | Upload rejected for too many parts. |
+| `data` | `insert`, `update`, `delete` | Changes to persistent data made through Hibernate (CRUD pages, Groovy code, REST API), recorded after commit. Target: entity name; key: identifier; details: the database name and, for insert and delete, `values` (the property values), for update, `changes` (old and new value of each modified property). Changes flushed to the database but rolled back have outcome FAILURE. |
+
+Notes on `data` events:
+
+- associations are recorded as the identifier of the associated object, collections are not recorded, binary values
+  and LOBs are replaced by their size or type;
+- the values of properties named like passwords, secrets and tokens are replaced with `***`;
+- changes made with HQL/SQL statements (`executeUpdate`, native queries) are not recorded: record them explicitly
+  with `AuditLog.event(...)` where needed;
+- the events contain the personal data being changed: protect the audit log accordingly, or filter the values in a
+  custom sink.
 
 The user is the identifier returned by the realm (`PortofinoRealm.getUserId`). Behind a reverse proxy, configure
 Tomcat's `RemoteIpValve` so that `remoteAddress` is the client's address.
@@ -278,7 +289,12 @@ Tomcat's `RemoteIpValve` so that `remoteAddress` is the client's address.
 Configuration (`portofino.properties`):
 
 - `audit.enabled`: `false` disables the audit log (default `true`);
-- `audit.sink.class`: the class of a custom sink, with a public no-argument constructor.
+- `audit.sink.class`: the class of a custom sink, with a public no-argument constructor;
+- `audit.data.enabled`: `false` disables the `data` events (default `true`);
+- `audit.data.excluded.entities`: regular expression of the names of the entities whose changes are not recorded
+  (e.g. log or session tables);
+- `audit.data.masked.properties`: regular expression of the names of the properties whose values are replaced with
+  `***` (default `(?i).*(password|passwd|pwd|secret|token).*`).
 
 A custom sink implements `com.manydesigns.portofino.audit.AuditSink` (it must be thread safe and fast, or write
 asynchronously). To change only which events or fields are written, extend `LoggerAuditSink` and override

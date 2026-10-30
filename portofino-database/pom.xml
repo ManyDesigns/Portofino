@@ -133,6 +133,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- In-memory database for the tests -->
+        <dependency>
+            <groupId>org.hsqldb</groupId>
+            <artifactId>hsqldb</artifactId>
+            <version>2.3.6</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
         <resources>
