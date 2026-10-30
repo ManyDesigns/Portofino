@@ -34,7 +34,7 @@ import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.*;
 
 /**
  * Regression tests for the OGNL integration (expression evaluation, member access, type conversion),
@@ -135,5 +135,62 @@ public class OgnlUtilsTest {
         assertEquals(accessor.get(bean), "changed");
         OgnlUtils.clearCache();
         assertEquals(OgnlUtils.getValueQuietly("title", ognlContext, bean), "changed");
+    }
+
+    //Expressions built from untrusted input must not be able to run code or access the system
+
+    @Test
+    public void testDeniedMembers() {
+        String[] denied = {
+                "@java.lang.System@getenv('PATH')",
+                "@java.lang.System@getProperty('user.home')",
+                "@java.lang.System@exit(1)",
+                "@java.lang.Runtime@getRuntime()",
+                "new java.lang.ProcessBuilder({'true'}).start()",
+                "@java.lang.Class@forName('java.lang.Runtime')",
+                "getClass().forName('java.lang.Runtime')",
+                "getClass().getClassLoader()",
+                "@java.lang.Thread@currentThread()",
+                "new java.io.File('/').exists()",
+                "@java.nio.file.Files@exists(@java.nio.file.Paths@get('/', new java.lang.String[0]))",
+                "new java.net.URL('http://localhost/').openStream()",
+                "new javax.script.ScriptEngineManager()",
+                "@javax.naming.InitialContext@doLookup('ldap://localhost/x')",
+                "@java.lang.invoke.MethodHandles@lookup()",
+        };
+        for (String expression : denied) {
+            assertNull(OgnlUtils.getValueQuietly(expression, ognlContext, bean), expression);
+            assertNull(OgnlUtils.getValueQuietly(expression, null, bean), expression);
+            assertNull(OgnlUtils.getValueQuietly(expression, new HashMap<>(), bean), expression);
+            if (!expression.contains("}")) {
+                assertEquals(OgnlTextFormat.create("[%{" + expression + "}]").format(bean), "[null]", expression);
+            }
+        }
+    }
+
+    @Test
+    public void testAllowedExpressions() {
+        assertEquals(OgnlUtils.getValueQuietly("@java.lang.System@currentTimeMillis() > 0", ognlContext, bean), true);
+        assertEquals(OgnlUtils.getValueQuietly("@java.lang.Math@max(1, 2)", ognlContext, bean), 2);
+        assertEquals(OgnlUtils.getValueQuietly("@java.net.URLEncoder@encode('a b', 'UTF-8')", ognlContext, bean),
+                "a+b");
+        assertEquals(OgnlUtils.getValueQuietly("new java.util.Date().getTime() > 0", ognlContext, bean), true);
+        assertEquals(OgnlUtils.getValueQuietly("@java.util.Calendar@getInstance().get(1) > 2000", ognlContext, bean),
+                true);
+        assertEquals(OgnlUtils.getValueQuietly("title.toUpperCase()", ognlContext, bean), "HELLO");
+        assertEquals(OgnlUtils.getValueQuietly("getClass().getSimpleName()", ognlContext, bean), "Bean");
+        assertEquals(OgnlUtils.getValueQuietly("@com.manydesigns.elements.ognl.OgnlUtilsTest$State@OPEN",
+                ognlContext, bean), State.OPEN);
+    }
+
+    @Test
+    public void testEscapeUrl() {
+        //A request path containing an OGNL expression is kept as literal text
+        String path = "/projects/%{@java.lang.Math@max(1,2)}/tickets";
+        String format = OgnlTextFormat.escapeUrl(path) + "/%{id}";
+        assertEquals(OgnlTextFormat.create(format).format(bean),
+                "/projects/%%7B@java.lang.Math@max(1,2)%7D/tickets/7");
+        assertEquals(OgnlTextFormat.escapeUrl("/a/b?c=d"), "/a/b?c=d");
+        assertNull(OgnlTextFormat.escapeUrl(null));
     }
 }

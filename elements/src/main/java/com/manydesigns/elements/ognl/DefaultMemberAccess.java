@@ -44,12 +44,56 @@ import java.util.*;
  * and package protected members.  This will apply to all classes
  * and members.
  *
+ * Members of classes that allow to run code, access the file system or the
+ * network, or inspect the runtime (e.g. GroovyShell, System, Class, Files,
+ * Socket) are never accessible, whatever their modifiers: OGNL expressions
+ * only need to read application data, and this limits what an expression
+ * built from untrusted input could do. Note that OGNL's "stricter invocation"
+ * only blocks Runtime, ProcessBuilder, ClassLoader and reflection.
+ *
  * @author Luke Blanshard (blanshlu@netscape.net)
  * @author Drew Davidson (drew@ognl.org)
  * @version 15 October 1999
  */
 public class DefaultMemberAccess implements MemberAccess
 {
+    /**
+     * Packages whose classes are never accessible, except for the classes in ALLOWED_CLASSES.
+     */
+    public static final Set<String> DENIED_PACKAGES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "groovy.lang.", "groovy.util.", "org.codehaus.groovy.", "org.apache.groovy.",
+            "javax.script.", "javax.naming.", "javax.management.", "java.rmi.",
+            "java.lang.invoke.", "java.lang.reflect.", "java.lang.ref.", "java.lang.instrument.",
+            "java.nio.file.", "java.nio.channels.", "java.net.",
+            "sun.", "com.sun.", "jdk.", "ognl.")));
+
+    /**
+     * Classes that are never accessible.
+     */
+    public static final Set<String> DENIED_CLASSES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "java.lang.System", "java.lang.Runtime", "java.lang.ProcessBuilder", "java.lang.Process",
+            "java.lang.ProcessHandle", "java.lang.ClassLoader", "java.lang.Thread", "java.lang.ThreadGroup",
+            "java.lang.Class", "java.lang.Module", "java.lang.ModuleLayer", "java.lang.StackWalker",
+            "java.lang.SecurityManager",
+            "java.io.File", "java.io.FileInputStream", "java.io.FileOutputStream", "java.io.FileReader",
+            "java.io.FileWriter", "java.io.RandomAccessFile", "java.io.ObjectInputStream",
+            "java.io.ObjectOutputStream", "java.sql.DriverManager")));
+
+    /**
+     * Classes accessible even if they belong to a denied package.
+     */
+    public static final Set<String> ALLOWED_CLASSES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "java.net.URLEncoder", "java.net.URLDecoder", "groovy.lang.GString")));
+
+    /**
+     * Members of denied classes that are harmless and may be used in expressions.
+     */
+    public static final Set<String> ALLOWED_MEMBERS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "java.lang.System.currentTimeMillis", "java.lang.System.nanoTime", "java.lang.System.lineSeparator",
+            "java.lang.Class.getName", "java.lang.Class.getSimpleName", "java.lang.Class.getCanonicalName",
+            "java.lang.Class.isInstance", "java.lang.Class.isAssignableFrom", "java.lang.Class.isEnum",
+            "java.lang.Class.getEnumConstants")));
+
     public boolean      allowPrivateAccess = false;
     public boolean      allowProtectedAccess = false;
     public boolean      allowPackageProtectedAccess = false;
@@ -134,6 +178,9 @@ public class DefaultMemberAccess implements MemberAccess
      */
     public boolean isAccessible(OgnlContext context, Object target, Member member, String propertyName)
     {
+        if (isDenied(member)) {
+            return false;
+        }
         int         modifiers = member.getModifiers();
         boolean     result = Modifier.isPublic(modifiers);
 
@@ -149,5 +196,25 @@ public class DefaultMemberAccess implements MemberAccess
             }
         }
         return result;
+    }
+
+    /**
+     Returns true if the given member must never be accessed by OGNL expressions.
+     */
+    protected boolean isDenied(Member member)
+    {
+        String className = member.getDeclaringClass().getName();
+        if (ALLOWED_CLASSES.contains(className) || ALLOWED_MEMBERS.contains(className + "." + member.getName())) {
+            return false;
+        }
+        if (DENIED_CLASSES.contains(className)) {
+            return true;
+        }
+        for (String deniedPackage : DENIED_PACKAGES) {
+            if (className.startsWith(deniedPackage)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

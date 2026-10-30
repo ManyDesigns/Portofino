@@ -22,12 +22,8 @@ package com.manydesigns.elements;
 
 import com.manydesigns.elements.i18n.SimpleTextProvider;
 import com.manydesigns.elements.i18n.TextProvider;
-import com.manydesigns.elements.ognl.CustomTypeConverter;
-import com.manydesigns.elements.ognl.DefaultMemberAccess;
-import ognl.DefaultTypeConverter;
-import ognl.Ognl;
+import com.manydesigns.elements.ognl.OgnlUtils;
 import ognl.OgnlContext;
-import ognl.TypeConverter;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -121,9 +117,7 @@ public final class ElementsThreadLocals {
     //**************************************************************************
 
     public static void setupDefaultElementsContext() {
-        CustomTypeConverter typeConverter = new CustomTypeConverter(new DefaultTypeConverter());
-        OgnlContext ognlContext = (OgnlContext) Ognl.createDefaultContext(
-                null, new DefaultMemberAccess(true), null, typeConverter);
+        OgnlContext ognlContext = OgnlUtils.createContext(null);
         TextProvider textProvider = SimpleTextProvider.create();
 
         ElementsContext elementsContext = getElementsContext();
