@@ -67,4 +67,8 @@ public class EncryptedTextSearchField extends TextSearchField {
             criteria.ilike(accessor, encrypter.encrypt(value), matchMode);
         }
     }
+
+    public FieldEncrypter getEncrypter() {
+        return encrypter;
+    }
 }

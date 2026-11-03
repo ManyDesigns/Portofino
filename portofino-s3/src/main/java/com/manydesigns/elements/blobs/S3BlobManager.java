@@ -124,7 +124,10 @@ public class S3BlobManager implements BlobManager{
                 }else
                     metaProperties.put(cleanKey,  metadata.getUserMetadata().get( key ) );
             }
-            metaProperties.put(Blob.SIZE_PROPERTY, Long.toString( metadata.getContentLength()));
+            //The size of encrypted blobs is the one of the plaintext, saved with the other properties
+            if(!metaProperties.containsKey(Blob.SIZE_PROPERTY)) {
+                metaProperties.put(Blob.SIZE_PROPERTY, Long.toString(metadata.getContentLength()));
+            }
 
         } catch (AmazonServiceException e) {
             throw new IOException( e.getMessage() );
@@ -134,7 +137,11 @@ public class S3BlobManager implements BlobManager{
 
     public InputStream openStream(Blob blob) throws IOException {
         ensureValidCode(blob.getCode());
-        blob.setInputStream(getDataFile(blob.getCode()));
+        InputStream inputStream = getDataFile(blob.getCode());
+        if(blob.isEncrypted()) {
+            inputStream = BlobUtils.decrypt(inputStream, blob.getEncryptionType());
+        }
+        blob.setInputStream(inputStream);
         return blob.getInputStream();
     }
 
@@ -158,7 +165,8 @@ public class S3BlobManager implements BlobManager{
 
             metadata.setContentEncoding("UTF-8");
             if(blob.getSize()>0){
-                metadata.setContentLength(blob.getSize());
+                //Encrypted blobs are larger than the plaintext
+                metadata.setContentLength(blob.isEncrypted() ? BlobUtils.calculatePaddingSize(blob) : blob.getSize());
             }else {
                 logger.warn("Blob size 0 or not set , code="+blob.getCode());
             }

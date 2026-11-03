@@ -517,6 +517,51 @@ Notes:
   future, replacing them with Argon2id hashes of the legacy hashes;
 - JSON Web Tokens are no longer hashed at every request (they are verified by their signature).
 
+## Encryption (`@Encrypted`, portofino-cryptography) ##
+
+Only applications that set `com.manydesigns.crypto.algorithm = SIM` and use `@Encrypted` properties or blobs are
+affected.
+
+Before 4.3, values and blobs were encrypted with AES in ECB mode (equal values gave equal ciphertexts, with no
+integrity protection) using the first 128 bits of the SHA-1 of the passphrase as key, and errors were only logged:
+if encryption was not configured or failed, values and blobs were **saved in clear**.
+
+In 4.3:
+
+* Values are encrypted with AES-256-GCM and a random IV, stored as `pf1:<key id>:<base64>`: the column must hold
+  about 4/3 of the value's length plus 60 characters. Blobs use AES-256-GCM in 64 KiB segments, with a `PFE1`
+  header; their size grows by 28 bytes plus 16 per segment.
+* Data encrypted by earlier versions is still decrypted (with the key derived from the passphrase as before) and is
+  re-encrypted in the new format the next time it's saved. There's no bulk migration: to re-encrypt everything, load
+  and save each record and blob.
+* Encryption and decryption errors throw an exception instead of saving the value in clear or showing the
+  ciphertext. If `@Encrypted` is used without encryption being configured, saving fails.
+* Values encrypted with a random IV can't be searched, so `@Encrypted` properties no longer have a search field.
+  Properties that must be searched (by exact match) use
+  `@Encrypted("com.manydesigns.elements.DeterministicFieldEncrypter")`, which encrypts equal values to equal
+  ciphertexts (`pf1d:` prefix), revealing which records share a value. Values written by earlier versions, or with
+  a previous key, are not found until they are saved again.
+* Custom `FieldEncrypter`s are searchable unless they override `isSearchable()`.
+* `BlobUtils.encrypt`/`decrypt` throw `IOException`. `SimpleBlobManager` and `S3BlobManager` now decrypt encrypted
+  blobs when reading them (before, only `HierarchicalBlobManager` did); `S3BlobManager` sets the content length of
+  encrypted blobs correctly (earlier versions could store them truncated).
+
+Keys:
+
+* With a passphrase (`com.manydesigns.crypto.passphrase`, as before) the key is derived with PBKDF2-HMAC-SHA256
+  (600,000 iterations). The salt is `com.manydesigns.crypto.salt` (default `com.manydesigns.crypto`); changing it
+  changes the key, so set it, if at all, before encrypting any data. The `.sum` check file next to the passphrase,
+  which contained an unsalted hash of the passphrase, is upgraded to the id of the derived key on the first start.
+* Recommended: a key file, `com.manydesigns.crypto.key = <file name>` in `com.manydesigns.crypto.location`, with
+  random 256 bit keys in base64, one per line (`openssl rand -base64 32`). The first key encrypts; the others, and the
+  passphrase if still configured, only decrypt, so keys are rotated by adding a new first line and removing old keys
+  once the data has been re-encrypted. Keep the passphrase while there is data written by earlier versions.
+  `com.manydesigns.crypto.delete.key = true` deletes the key file after reading it, as it does with the passphrase.
+* Back up the passphrase or key file: without it the data can't be decrypted.
+
+`com.manydesigns.crypto.legacy.write = true` keeps writing in the old format (AES/ECB, searchable): use it only
+temporarily, e.g. if other applications read the same data with an earlier version.
+
 ## Library versions ##
 
 | Library | 4.2.13 | 4.3.0 |

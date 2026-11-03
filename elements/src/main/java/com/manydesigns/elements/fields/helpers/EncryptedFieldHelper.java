@@ -60,6 +60,10 @@ public class EncryptedFieldHelper implements FieldHelper {
         if (encrypted != null  && String.class.isAssignableFrom(propertyAccessor.getType())) {
             EncryptedTextSearchField textSearchField =
                     new EncryptedTextSearchField(propertyAccessor, prefix,encrypted.value());
+            if (textSearchField.getEncrypter() == null || !textSearchField.getEncrypter().isSearchable()) {
+                //Values encrypted with a random IV can't be searched
+                return null;
+            }
             textSearchField.setShowMatchMode(false);
             textSearchField.setMatchMode(TextMatchMode.EQUALS);
             return textSearchField;

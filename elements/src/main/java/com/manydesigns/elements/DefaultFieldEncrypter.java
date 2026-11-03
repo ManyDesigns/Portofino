@@ -3,12 +3,16 @@ package com.manydesigns.elements;
 import com.manydesigns.crypto.CryptoService;
 import com.manydesigns.elements.FieldEncrypter;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+/**
+ * Encrypts values with {@link CryptoService}, with a random IV: equal values produce different ciphertexts, so
+ * encrypted properties can't be searched. Use {@link DeterministicFieldEncrypter} for properties that must be
+ * searchable.
+ *
+ * If a value can't be encrypted or decrypted, an exception is thrown, so that the value is neither stored in clear
+ * nor shown (and saved again) in its encrypted form.
+ */
 public class DefaultFieldEncrypter implements FieldEncrypter {
-
-    private static final Logger logger = LoggerFactory.getLogger(DefaultFieldEncrypter.class);
 
     public String encrypt(String value) {
         if(StringUtils.trimToNull(value) == null){
@@ -17,9 +21,8 @@ public class DefaultFieldEncrypter implements FieldEncrypter {
         try {
             return CryptoService.getInstance().encrypt(value);
         } catch (Exception e) {
-            logger.error("DefaultFieldEncrypter.encrypt error:"+e.getMessage(),e);
+            throw new IllegalStateException("Could not encrypt value: " + e.getMessage(), e);
         }
-        return value;
     }
 
     public String decrypt(String value) {
@@ -29,8 +32,13 @@ public class DefaultFieldEncrypter implements FieldEncrypter {
         try {
             return CryptoService.getInstance().decrypt(value);
         } catch (Exception e) {
-            logger.error("DefaultFieldEncrypter.decrypt error:"+e.getMessage(),e);
+            throw new IllegalStateException("Could not decrypt value: " + e.getMessage(), e);
         }
-        return value;
+    }
+
+    @Override
+    public boolean isSearchable() {
+        //The legacy format (AES/ECB) is deterministic
+        return CryptoService.getInstance().isLegacyWrite();
     }
 }

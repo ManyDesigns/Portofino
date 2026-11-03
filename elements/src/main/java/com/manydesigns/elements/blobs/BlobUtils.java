@@ -77,24 +77,29 @@ public abstract class BlobUtils {
         }
     }
 
-    public static InputStream encrypt( InputStream decryptedInputStream, String type ){
+    /**
+     * Encrypts a blob's contents. Throws an exception, rather than returning the contents in clear, if encryption is
+     * not configured or fails.
+     */
+    public static InputStream encrypt( InputStream decryptedInputStream, String type ) throws IOException {
         try {
-            logger.debug("Decrypting encryptedInputStream");
+            logger.debug("Encrypting decryptedInputStream");
             return CryptoService.getInstance().encrypt(decryptedInputStream);
-        } catch (GeneralSecurityException | IOException e) {
-            logger.error(e.getMessage(),e);
+        } catch (GeneralSecurityException e) {
+            throw new IOException("Could not encrypt blob: " + e.getMessage(), e);
         }
-        return decryptedInputStream;
     }
 
-    public static InputStream decrypt( InputStream encryptedInputStream , String type ){
+    /**
+     * Decrypts a blob's contents. Reading the returned stream throws IOException if the contents were tampered with.
+     */
+    public static InputStream decrypt( InputStream encryptedInputStream , String type ) throws IOException {
         try {
             logger.debug("Decrypting encryptedInputStream");
             return  CryptoService.getInstance().decrypt(encryptedInputStream);
-        } catch (GeneralSecurityException | IOException e) {
-            logger.error(e.getMessage(),e);
+        } catch (GeneralSecurityException e) {
+            throw new IOException("Could not decrypt blob: " + e.getMessage(), e);
         }
-        return encryptedInputStream;
     }
 
     public static Long calculatePaddingSize(Blob blob) {

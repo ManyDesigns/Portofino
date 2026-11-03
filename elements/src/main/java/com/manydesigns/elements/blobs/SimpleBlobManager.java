@@ -110,7 +110,11 @@ public class SimpleBlobManager implements BlobManager {
     @Override
     public InputStream openStream(Blob blob) throws IOException {
         ensureValidCode(blob.getCode());
-        blob.setInputStream(new FileInputStream(getDataFile(blob.getCode())));
+        InputStream inputStream = new FileInputStream(getDataFile(blob.getCode()));
+        if(blob.isEncrypted()) {
+            inputStream = BlobUtils.decrypt(inputStream, blob.getEncryptionType());
+        }
+        blob.setInputStream(inputStream);
         return blob.getInputStream();
     }
 
