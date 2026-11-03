@@ -33,7 +33,7 @@
                         Map component = (Map)pageContext.getAttribute("component");
                         Long componentId = (Long) component.get("id");
                         int nActiveTickets = ((BigInteger)actionBean.session
-                                .createSQLQuery("select count(*) from tickets t join affected_components ac on (ac.project = t.project and ac.n = t.n) where t.state <> 4 and ac.component = :componentId")
+                                .createSQLQuery("select count(*) from tt.tickets t join tt.affected_components ac on (ac.project = t.project and ac.n = t.n) where t.state <> 4 and ac.component = :componentId")
                                 .setLong("componentId", componentId)
                                 .uniqueResult()).intValue();
                         pageContext.setAttribute("nActiveTickets", nActiveTickets);

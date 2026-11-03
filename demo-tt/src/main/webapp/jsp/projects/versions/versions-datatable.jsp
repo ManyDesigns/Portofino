@@ -56,11 +56,11 @@
                         Map version = (Map)pageContext.getAttribute("version");
                         Long versionId = (Long) version.get("id");
                         int nTickets = ((BigInteger)actionBean.session
-                                .createSQLQuery("select count(*) from tickets where fix_version = :versionId")
+                                .createSQLQuery("select count(*) from tt.tickets where fix_version = :versionId")
                                 .setLong("versionId", versionId)
                                 .uniqueResult()).intValue();
                         int nClosedTickets = ((BigInteger)actionBean.session
-                                .createSQLQuery("select count(*) from tickets where state = 4 and fix_version = :versionId")
+                                .createSQLQuery("select count(*) from tt.tickets where state = 4 and fix_version = :versionId")
                                 .setLong("versionId", versionId)
                                 .uniqueResult()).intValue();
                         int percentage = 0;
