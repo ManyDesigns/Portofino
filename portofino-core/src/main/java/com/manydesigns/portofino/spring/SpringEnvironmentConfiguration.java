@@ -55,6 +55,13 @@ public class SpringEnvironmentConfiguration extends AbstractConfiguration {
         return environment.containsProperty(key);
     }
 
+    /**
+     * Spring's Environment cannot enumerate its properties (see {@link #getKeysInternal()}), so values cannot be
+     * searched either.
+     */
+    protected boolean containsValueInternal(Object value) {
+        return false;
+    }
 
     /**
      * Returns the flag whether trimming of property values is disabled.

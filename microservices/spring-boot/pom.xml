@@ -17,7 +17,14 @@
 		<java.version>1.8</java.version>
 		<logback.version>1.2.13</logback.version>
 		<snakeyaml.version>2.4</snakeyaml.version> <!-- Required by Liquibase 4.33 -->
-		<commons-lang3.version>3.17.0</commons-lang3.version> <!-- Required by commons-text (Liquibase 4.33) -->
+		<commons-lang3.version>3.20.0</commons-lang3.version> <!-- Required by commons-text (Liquibase 4.33, commons-configuration2) -->
+		<!-- Align with the versions managed by the Portofino parent POM rather than Spring Boot -->
+		<spring-framework.version>5.3.39</spring-framework.version>
+		<tomcat.version>9.0.123</tomcat.version>
+		<groovy.version>3.0.25</groovy.version>
+		<jersey.version>2.48</jersey.version>
+		<hibernate.version>5.5.3.Final</hibernate.version>
+		<jackson-bom.version>2.13.4.20221013</jackson-bom.version>
 	</properties>
 	<distributionManagement>
 		<snapshotRepository>

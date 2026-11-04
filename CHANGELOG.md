@@ -15,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Updated Liquibase to 4.33.0. Existing changelogs are compatible; checksums are upgraded automatically on first run.
   Spring Boot 2.5 applications using `application.yml` may be affected by the upgrade to SnakeYAML 2.
 - Updated Spring Boot to 2.5.15
+- Updated Spring to 5.3.39, Jersey to 2.48, RESTEasy to 4.7.10, Groovy to 3.0.25, SLF4J to 1.7.36, javassist to 3.33.0,
+  commons-fileupload to 1.6.0, commons-email to 1.6.0, commons-configuration2 to 2.15.1, commons-io to 2.22.0,
+  commons-beanutils to 1.11.0, commons-vfs2 to 2.10.0, Guava to 33.7.2, jsoup to 1.23.2, FOP to 2.12,
+  AWS SDK to 1.12.797, embedded Tomcat to 9.0.123 and other minor dependencies.
+  Custom subclasses of commons-configuration2's `AbstractConfiguration` must implement `containsValueInternal`.
 
 ### Fixed
 - Search field disabled for foreign keys [#618](https://github.com/ManyDesigns/Portofino/issues/618)

@@ -81,29 +81,30 @@
     </developers>
     <properties>
         <commons.collections.version>3.2.2</commons.collections.version>
-        <commons.configuration.version>2.10.1</commons.configuration.version>
+        <commons.configuration.version>2.15.1</commons.configuration.version>
         <commons.dbutils.version>1.7</commons.dbutils.version>
-        <commons.email.version>1.5</commons.email.version>
-        <commons.fileupload.version>1.5</commons.fileupload.version>
+        <commons.email.version>1.6.0</commons.email.version>
+        <commons.fileupload.version>1.6.0</commons.fileupload.version>
         <commons.io.version>2.22.0</commons.io.version> <!-- Liquibase 4.33 requires 2.19+ -->
-        <commons.lang.version>2.5</commons.lang.version>
-        <commons.lang3.version>3.17.0</commons.lang3.version>
-        <fop.version>2.9</fop.version>
-        <groovy.version>3.0.8</groovy.version>
-        <guava.version>32.0.0-jre</guava.version>
+        <commons.lang.version>2.6</commons.lang.version>
+        <commons.lang3.version>3.20.0</commons.lang3.version>
+        <commons.text.version>1.15.0</commons.text.version>
+        <fop.version>2.12</fop.version>
+        <groovy.version>3.0.25</groovy.version>
+        <guava.version>33.7.2-jre</guava.version>
         <hibernate.version>5.5.3.Final</hibernate.version>
         <jackson.version>2.13.4</jackson.version>
         <jackson.databind.version>2.13.4.2</jackson.databind.version>
-        <javassist.version>3.24.0-GA</javassist.version> <!-- Hibernate 5 depends on this version, Jersey depends on 3.18.1-GA, Swagger depends on 3.22.0-GA -->
+        <javassist.version>3.33.0-GA</javassist.version> <!-- Overrides the older versions required by Hibernate 5, Jersey and Swagger; supports class files of recent JDKs -->
         <javax.mail.version>1.6.2</javax.mail.version> <!-- Differs from commons-email but the interface is unchanged -->
         <javax.ws.rs.api.version>2.1</javax.ws.rs.api.version>
-        <jersey.version>2.43</jersey.version> <!-- Must be aligned with spring-boot-starter-jersey's version -->
+        <jersey.version>2.48</jersey.version> <!-- Must be aligned with spring-boot-starter-jersey's version -->
         <jjwt.version>0.10.7</jjwt.version>
-        <joda-time.version>2.9.1</joda-time.version>
+        <joda-time.version>2.15.1</joda-time.version>
         <jsp.api.version>2.3.0</jsp.api.version>
         <jsqlparser.version>0.9.7</jsqlparser.version>
-        <json.version>20231013</json.version>
-        <jsoup.version>1.15.3</jsoup.version>
+        <json.version>20260814</json.version>
+        <jsoup.version>1.23.2</jsoup.version>
         <jxl.version>2.6.12</jxl.version>
         <liquibase.version>4.33.0</liquibase.version>
         <!--
@@ -114,13 +115,14 @@
         <logback.version>1.2.13</logback.version>
         <ognl.version>3.2.10</ognl.version>
         <quartz.version>2.3.2</quartz.version>
-        <resteasy.version>4.7.8.Final</resteasy.version>
+        <resteasy.version>4.7.10.Final</resteasy.version>
         <servlet.api.version>4.0.1</servlet.api.version>
         <shiro.version>1.13.0</shiro.version>
-        <slf4j.version>1.7.32</slf4j.version>
+        <slf4j.version>1.7.36</slf4j.version>
         <spring.boot.version>2.5.15</spring.boot.version>
-        <spring.version>5.3.34</spring.version>
-        <aws.version>1.12.638</aws.version>
+        <spring.version>5.3.39</spring.version>
+        <tomcat.version>9.0.123</tomcat.version>
+        <aws.version>1.12.797</aws.version>
 
         <nodejs.version>v16.13.0</nodejs.version>
         <npm.version>7.5.6</npm.version>
@@ -315,10 +317,16 @@
                 <scope>compile</scope>
             </dependency>
             <dependency>
-                <!-- Required by commons-text (Liquibase), older versions lack Range.of -->
+                <!-- Required by commons-text, older versions lack Range.of -->
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
                 <version>${commons.lang3.version}</version>
+            </dependency>
+            <dependency>
+                <!-- Liquibase and commons-configuration2 depend on different versions -->
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-text</artifactId>
+                <version>${commons.text.version}</version>
             </dependency>
             <!-- Logging -->
             <dependency>
@@ -381,7 +389,7 @@
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
-            <version>2.3.3</version>
+            <version>2.3.9</version>
         </dependency>
 
         <!-- Test dependencies -->
@@ -463,11 +471,6 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>cobertura-maven-plugin</artifactId>
-                <version>2.7</version>
-            </plugin>
-            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-release-plugin</artifactId>
             </plugin>
@@ -500,7 +503,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.7</version>
+                <version>0.8.12</version>
                 <executions>
                     <execution>
                         <id>default-prepare-agent</id>
