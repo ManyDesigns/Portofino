@@ -2,7 +2,7 @@
 All notable changes to this project from version 5.0.0 upwards are documented in this file. 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [5.3.5] – Not yet released
+## [5.3.6] – Not yet released
 
 ### Added
 - Possibility to specify the project root with --dev for `PortofinoDrivenBootApplication`

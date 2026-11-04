@@ -3,7 +3,7 @@
 """
 In order to run this script, you must first create a "local.py" file using the following template:
 
-portofino_version = "5.3.5"
+portofino_version = "5.3.6"
 tomcat_dir = "apache-tomcat-9.0.85"
 portofino_path = "~/projects/portofino5"
 tomcat_url = "http://mirror.nohup.it/apache/tomcat/tomcat-9/v9.0.85/bin/apache-tomcat-9.0.85.zip"
