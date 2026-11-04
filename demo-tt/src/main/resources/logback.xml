@@ -1,0 +1,30 @@
+<configuration scan="true" scanPeriod="30 seconds">
+    <!--
+    java.util.logging integration (for better performance)
+    See:
+     http://www.slf4j.org/legacy.html#jul-to-slf4j
+     http://logback.qos.ch/manual/configuration.html#LevelChangePropagator
+    -->
+    <contextListener class="ch.qos.logback.classic.jul.LevelChangePropagator">
+        <resetJUL>true</resetJUL>
+    </contextListener>
+
+    <appender name="PORTOFINO-CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>%d %-5level %-40logger{40} %X{userId} %X{req.requestURI} %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="PORTOFINO-CONSOLE"/>
+    </root>
+
+    <logger name="org.hibernate" level="WARN"/>
+    <logger name="org.hibernate.c3p0.internal.C3P0ConnectionProvider" level="INFO"/>
+
+    <logger name="com.manydesigns.portofino.i18n.ResourceBundleManager" level="WARN"/>
+    <logger name="com.manydesigns.portofino.servlets.PortofinoDispatcherInitializer" level="INFO"/>
+    <logger name="com.manydesigns.portofino.tt.TtUtils" level="INFO"/>
+    <!-- PortofinoFilter.ACCESS_LOGGER_NAME -->
+    <logger name="com.manydesigns.portofino.access" level="INFO"/>
+</configuration>

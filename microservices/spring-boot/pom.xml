@@ -15,6 +15,7 @@
 	<description>Launch Portofino as a Spring Boot application</description>
 	<properties>
 		<java.version>1.8</java.version>
+		<logback.version>1.2.13</logback.version>
 	</properties>
 	<distributionManagement>
 		<snapshotRepository>
