@@ -1,15 +1,17 @@
 package com.manydesigns.portofino.liquibase;
 
+import liquibase.resource.AbstractResource;
 import liquibase.resource.AbstractResourceAccessor;
-import liquibase.resource.InputStreamList;
+import liquibase.resource.Resource;
 import org.apache.commons.vfs2.FileObject;
 import org.apache.commons.vfs2.FileSystemException;
 import org.apache.commons.vfs2.FileType;
 
 import java.io.IOException;
-import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class VFSResourceAccessor extends AbstractResourceAccessor {
 
@@ -20,66 +22,95 @@ public class VFSResourceAccessor extends AbstractResourceAccessor {
     }
 
     @Override
-    public InputStreamList openStreams(String relativeTo, String path) throws IOException {
-        FileObject file;
-
-        if (relativeTo == null) {
-            file = base.resolveFile(path);
-        } else {
-            file = base.resolveFile(relativeTo).getParent().resolveFile(path);
+    public List<Resource> search(String path, boolean recursive) throws IOException {
+        FileObject dir = resolveFile(path);
+        List<Resource> result = new ArrayList<>();
+        if (dir.getType() == FileType.FOLDER) {
+            getContents(dir, recursive, result);
         }
-        if(file.exists() && file.isFile()) {
-            return new InputStreamList(file.getURI(), file.getContent().getInputStream());
+        return result;
+    }
+
+    @Override
+    public List<Resource> getAll(String path) throws IOException {
+        FileObject file = resolveFile(path);
+        if (file.exists() && file.isFile()) {
+            return Collections.singletonList(new VFSResource(path, file));
         } else {
-            return new InputStreamList();
+            return Collections.emptyList();
         }
     }
 
     @Override
-    public SortedSet<String> list(String relativeTo, String path, boolean recursive, boolean includeFiles, boolean includeDirectories) throws IOException {
-        FileObject finalDir;
-
-        if (relativeTo == null) {
-            finalDir = base.resolveFile(path);
-        } else {
-            finalDir = base.resolveFile(relativeTo).getParent().resolveFile(path);
-        }
-
-        if (finalDir.getType() == FileType.FOLDER) {
-            SortedSet<String> returnSet = new TreeSet<>();
-            getContents(finalDir, recursive, includeFiles, includeDirectories, returnSet);
-            return returnSet;
-        }
-
-        return null;
+    public List<String> describeLocations() {
+        return Collections.singletonList(base.getPublicURIString());
     }
 
     @Override
-    public SortedSet<String> describeLocations() {
-        TreeSet<String> locations = new TreeSet<>();
-        locations.add(base.getPublicURIString());
-        return locations;
+    public void close() {}
+
+    protected FileObject resolveFile(String path) throws FileSystemException {
+        String relativePath = path.replace('\\', '/');
+        while (relativePath.startsWith("/")) {
+            relativePath = relativePath.substring(1);
+        }
+        return base.resolveFile(relativePath);
     }
 
-    protected void getContents(
-            FileObject root, boolean recursive, boolean includeFiles, boolean includeDirectories,
-            Set<String> returnSet) throws FileSystemException {
+    protected void getContents(FileObject root, boolean recursive, List<Resource> result) throws FileSystemException {
         FileObject[] files = root.getChildren();
         if (files == null) {
             return;
         }
         for (FileObject file : files) {
             if (file.getType() == FileType.FOLDER) {
-                if (includeDirectories) {
-                    returnSet.add(file.getName().getPath());
-                }
                 if (recursive) {
-                    getContents(file, true, includeFiles, includeDirectories, returnSet);
+                    getContents(file, true, result);
                 }
             } else {
-                if (includeFiles) {
-                    returnSet.add(file.getName().getPath());
-                }
+                result.add(new VFSResource(base.getName().getRelativeName(file.getName()), file));
+            }
+        }
+    }
+
+    protected class VFSResource extends AbstractResource {
+
+        protected final FileObject file;
+
+        public VFSResource(String path, FileObject file) throws FileSystemException {
+            super(path, file.getURI());
+            this.file = file;
+        }
+
+        @Override
+        public InputStream openInputStream() throws IOException {
+            return file.getContent().getInputStream();
+        }
+
+        @Override
+        public boolean exists() {
+            try {
+                return file.exists();
+            } catch (FileSystemException e) {
+                return false;
+            }
+        }
+
+        @Override
+        public Resource resolve(String other) {
+            return resolveResource(resolvePath(other));
+        }
+
+        @Override
+        public Resource resolveSibling(String other) {
+            return resolveResource(resolveSiblingPath(other));
+        }
+
+        protected Resource resolveResource(String path) {
+            try {
+                return new VFSResource(path, resolveFile(path));
+            } catch (FileSystemException e) {
+                throw new IllegalArgumentException("Cannot resolve " + path, e);
             }
         }
     }

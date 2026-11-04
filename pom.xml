@@ -85,8 +85,9 @@
         <commons.dbutils.version>1.7</commons.dbutils.version>
         <commons.email.version>1.5</commons.email.version>
         <commons.fileupload.version>1.5</commons.fileupload.version>
-        <commons.io.version>2.7</commons.io.version>
+        <commons.io.version>2.22.0</commons.io.version> <!-- Liquibase 4.33 requires 2.19+ -->
         <commons.lang.version>2.5</commons.lang.version>
+        <commons.lang3.version>3.17.0</commons.lang3.version>
         <fop.version>2.9</fop.version>
         <groovy.version>3.0.8</groovy.version>
         <guava.version>32.0.0-jre</guava.version>
@@ -104,7 +105,7 @@
         <json.version>20231013</json.version>
         <jsoup.version>1.15.3</jsoup.version>
         <jxl.version>2.6.12</jxl.version>
-        <liquibase.version>4.8.0</liquibase.version>
+        <liquibase.version>4.33.0</liquibase.version>
         <!--
         1.2.9+ dropped Groovy configuration support (https://jira.qos.ch/browse/LOGBACK-1606):
         applications must use logback.xml instead of logback.groovy (see https://logback.qos.ch/translator/).
@@ -312,6 +313,12 @@
                 <artifactId>commons-io</artifactId>
                 <version>${commons.io.version}</version>
                 <scope>compile</scope>
+            </dependency>
+            <dependency>
+                <!-- Required by commons-text (Liquibase), older versions lack Range.of -->
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>${commons.lang3.version}</version>
             </dependency>
             <!-- Logging -->
             <dependency>

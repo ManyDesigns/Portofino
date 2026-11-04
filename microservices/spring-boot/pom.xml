@@ -16,6 +16,8 @@
 	<properties>
 		<java.version>1.8</java.version>
 		<logback.version>1.2.13</logback.version>
+		<snakeyaml.version>2.4</snakeyaml.version> <!-- Required by Liquibase 4.33 -->
+		<commons-lang3.version>3.17.0</commons-lang3.version> <!-- Required by commons-text (Liquibase 4.33) -->
 	</properties>
 	<distributionManagement>
 		<snapshotRepository>
@@ -109,7 +111,7 @@
 		<dependency>
 			<groupId>org.liquibase</groupId>
 			<artifactId>liquibase-core</artifactId>
-			<version>4.8.0</version> <!-- Spring Boot requires 3.x but Portofino requires 4.8.0 -->
+			<version>4.33.0</version> <!-- Spring Boot requires 4.3.x but Portofino requires 4.33.0 -->
 			<scope>test</scope>
 		</dependency>
 		<dependency>

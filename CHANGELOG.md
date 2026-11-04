@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Rationalized how the API root URI is computed across the codebase
 - Updated Logback to 1.2.13, which no longer supports Groovy configuration. The demo and the war archetype
   now use `logback.xml`; applications using `logback.groovy` must convert it (see https://logback.qos.ch/translator/).
+- Updated Liquibase to 4.33.0. Existing changelogs are compatible; checksums are upgraded automatically on first run.
+  Spring Boot 2.5 applications using `application.yml` may be affected by the upgrade to SnakeYAML 2.
 - Updated Spring Boot to 2.5.15
 
 ### Fixed
