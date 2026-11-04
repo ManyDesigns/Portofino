@@ -171,6 +171,15 @@ class Security extends AbstractPortofinoRealm {
         cleanUser
     }
 
+    @Override
+    protected Object getPrincipalForWebToken(Object principal) {
+        //The token can be decoded by anyone holding it
+        Map cleanUser = cleanUserPrincipal(principal)
+        cleanUser.remove("password")
+        cleanUser.remove("token")
+        cleanUser
+    }
+
     String encryptPassword(String plainText) {
         Sha1Hash sha1Hash = new Sha1Hash(plainText);
         String encrypted = sha1Hash.toHex();

@@ -106,7 +106,7 @@ public class ShiroSecurityModule implements Module, ApplicationListener<ContextR
     public void init() throws Exception {
         if(!configuration.getProperties().containsKey("jwt.secret")) {
             String jwtSecret = Encoders.BASE64.encode((UUID.randomUUID() + UUID.randomUUID().toString()).getBytes());
-            logger.warn("No jwt.secret property was set, so we generated one: {}.", jwtSecret);
+            logger.warn("No jwt.secret property was set, so we generated a random one and saved it in the configuration.");
             configuration.getProperties().setProperty("jwt.secret", jwtSecret);
             try {
                 configuration.save();

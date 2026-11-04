@@ -37,7 +37,6 @@ import org.apache.shiro.authz.AuthorizationException;
 import org.apache.shiro.authz.AuthorizationInfo;
 import org.apache.shiro.authz.Permission;
 import org.apache.shiro.authz.SimpleAuthorizationInfo;
-import org.apache.shiro.codec.Base64;
 import org.apache.shiro.crypto.hash.HashService;
 import org.apache.shiro.crypto.hash.format.HashFormat;
 import org.apache.shiro.realm.AuthorizingRealm;
@@ -49,7 +48,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.crypto.spec.SecretKeySpec;
-import java.io.*;
+import java.io.Serializable;
 import java.security.Key;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -67,6 +66,11 @@ public abstract class AbstractPortofinoRealm extends AuthorizingRealm implements
 
     public static final String JWT_EXPIRATION_PROPERTY = "jwt.expiration";
     public static final String JWT_SECRET_PROPERTY = "jwt.secret";
+
+    /** JWT claim holding the principal, cleaned and serialized as JSON (see {@link #getPrincipalForWebToken(Object)}). */
+    public static final String JWT_PRINCIPAL_CLAIM = "principal";
+    /** JWT claim holding the user id, as returned by {@link #getUserId(Serializable)}. */
+    public static final String JWT_PRINCIPAL_ID_CLAIM = "principal-id";
 
     @Autowired
     protected Configuration portofinoConfiguration;
@@ -108,44 +112,66 @@ public abstract class AbstractPortofinoRealm extends AuthorizingRealm implements
         return new SimpleAuthenticationInfo(principal, credentials, getName());
     }
 
+    /**
+     * Rebuilds the principal from a verified web token. The token never contains Java-serialized objects.
+     * <p>By default, the user is reloaded with {@link #getUserById(String)} using the id in the token, so that
+     * the principal has the same types as after a regular login (and a deleted user can no longer authenticate).
+     * If the realm doesn't support {@link #getUserById(String)}, the principal is taken from the JSON claim
+     * produced by {@link #getPrincipalForWebToken(Object)}.</p>
+     * @param jwt the token, whose signature has already been verified.
+     * @return the principal.
+     */
     protected Object extractPrincipalFromWebToken(Jws<Claims> jwt) {
-        Map<String, Object> body = jwt.getBody();
-        String base64Principal = (String) body.get("serialized-principal");
-        byte[] serializedPrincipal = Base64.decode(base64Principal);
-        Object principal;
-        ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(codeBase.asClassLoader()); //In case the serialized principal is a POJO entity
-            ObjectInputStream objectInputStream = new ObjectInputStream(new ByteArrayInputStream(serializedPrincipal)) {
-                @Override
-                protected Class<?> resolveClass(ObjectStreamClass desc) throws IOException, ClassNotFoundException {
-                    return codeBase.loadClass(desc.getName());
-                }
-            };
-            principal = objectInputStream.readObject();
-            objectInputStream.close();
-        } catch (Exception e) {
-            throw new AuthenticationException(e);
-        } finally {
-            Thread.currentThread().setContextClassLoader(loader);
+        Claims body = jwt.getBody();
+        Object jsonPrincipal = body.get(JWT_PRINCIPAL_CLAIM);
+        String userId = body.get(JWT_PRINCIPAL_ID_CLAIM, String.class);
+        if(userId == null && jsonPrincipal instanceof Serializable) {
+            //Token issued by a previous version of Portofino
+            userId = getUserIdForWebToken(jsonPrincipal);
         }
-        return principal;
+        if(userId != null) {
+            try {
+                Serializable user = getUserById(userId);
+                if(user == null) {
+                    throw new AuthenticationException("User not found: " + userId);
+                }
+                return cleanUserPrincipal(user);
+            } catch (UnsupportedOperationException e) {
+                logger.debug("getUserById is not supported, using the principal stored in the token", e);
+            }
+        }
+        if(jsonPrincipal == null) {
+            throw new AuthenticationException("The token does not contain a principal");
+        }
+        return jsonPrincipal;
+    }
+
+    /**
+     * Computes the user id to store in a web token.
+     * @param principal the principal.
+     * @return the id as a string, or null if it cannot be computed.
+     */
+    protected String getUserIdForWebToken(Object principal) {
+        if(!(principal instanceof Serializable)) {
+            return null;
+        }
+        try {
+            Serializable userId = getUserId((Serializable) principal);
+            return userId != null ? userId.toString() : null;
+        } catch (RuntimeException e) {
+            logger.debug("Could not compute the user id of " + principal, e);
+            return null;
+        }
     }
 
     public String generateWebToken(Object principal) {
         Key key = getJWTKey();
         Map<String, Object> claims = new HashMap<>();
-        claims.put("principal", getPrincipalForWebToken(principal));
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        ObjectOutputStream objectOutputStream;
-        try {
-            objectOutputStream = new ObjectOutputStream(bytes);
-            objectOutputStream.writeObject(principal);
-            objectOutputStream.close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        claims.put(JWT_PRINCIPAL_CLAIM, getPrincipalForWebToken(principal));
+        String userId = getUserIdForWebToken(principal);
+        if(userId != null) {
+            claims.put(JWT_PRINCIPAL_ID_CLAIM, userId);
         }
-        claims.put("serialized-principal", bytes.toByteArray());
         int expireAfterMinutes = portofinoConfiguration.getInt(JWT_EXPIRATION_PROPERTY, 30);
         return Jwts.builder().
                 setClaims(claims).

@@ -276,6 +276,30 @@ public abstract class ModelBasedRealm extends AbstractPortofinoRealm {
         return clean;
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>The token can be decoded by anyone holding it, so the password and the email token are removed.</p>
+     */
+    @Override
+    protected Object getPrincipalForWebToken(Object principal) {
+        Object clean = super.getPrincipalForWebToken(principal);
+        if(clean instanceof Map) {
+            Map<?, ?> copy = new HashMap<>((Map<?, ?>) clean);
+            copy.remove(userPasswordProperty);
+            copy.remove(userTokenProperty);
+            return copy;
+        }
+        if(clean != principal) { //cleanUserPrincipal returns a new instance for POJOs
+            if(!StringUtils.isEmpty(userPasswordProperty)) {
+                setUserProperty(clean, userPasswordProperty, null);
+            }
+            if(!StringUtils.isEmpty(userTokenProperty)) {
+                setUserProperty(clean, userTokenProperty, null);
+            }
+        }
+        return clean;
+    }
+
     @Override
     public boolean supports(AuthenticationToken token) {
         if(token instanceof PasswordResetToken || token instanceof SignUpToken) {
@@ -317,7 +341,7 @@ public abstract class ModelBasedRealm extends AbstractPortofinoRealm {
     public Serializable getUserById(String encodedId) {
         TableAccessor accessor = persistence.getTableAccessor(usersTable);
         Serializable id = (Serializable) accessor.getIdStrategy().getPrimaryKey(encodedId);
-        Session session = persistence.getSession(usersTable.getActualEntityName());
+        Session session = persistence.getSession(usersTable.getDatabaseName());
         return (Serializable) QueryUtils.getObjectByPk(session, accessor, id);
     }
 

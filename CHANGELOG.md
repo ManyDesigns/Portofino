@@ -21,7 +21,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   AWS SDK to 1.12.797, embedded Tomcat to 9.0.123 and other minor dependencies.
   Custom subclasses of commons-configuration2's `AbstractConfiguration` must implement `containsValueInternal`.
 
+### Security
+- JSON Web Tokens no longer contain a Java-serialized principal, and the server never deserializes it
+  (CWE-502, reported in [#755](https://github.com/ManyDesigns/Portofino/pull/755)). The token now carries the
+  user id (`principal-id` claim) and the principal is reloaded with `getUserById`; realms that don't implement
+  `getUserById` get the principal from the JSON `principal` claim. Tokens issued by previous versions are still
+  accepted, but their serialized principal is ignored.
+- `ModelBasedRealm` no longer includes the password hash and the email token in the JWT `principal` claim.
+- The generated `jwt.secret` is no longer written to the log.
+
 ### Fixed
+- `ModelBasedRealm.getUserById` used the entity name instead of the database name to open the session
 - Search field disabled for foreign keys [#618](https://github.com/ManyDesigns/Portofino/issues/618)
 - Several security vulnerabilities in dependencies
 - `portofino-upstairs` returning empty list of modules
