@@ -20,6 +20,7 @@
 
 package com.manydesigns.portofino.pageactions.rest;
 
+import com.manydesigns.portofino.servlets.ErrorDetails;
 import com.manydesigns.elements.ElementsThreadLocals;
 import com.manydesigns.elements.stripes.ElementsActionBeanContext;
 import com.manydesigns.portofino.buttons.ButtonsLogic;
@@ -168,8 +169,8 @@ public class PortofinoFilter implements ContainerRequestFilter, ContainerRespons
                     requestContext.abortWith(Response.ok(resolution).build());
                 }
             } catch (Exception e) {
-                logger.error("Exception applying before/after method interceptor", e);
-                requestContext.abortWith(Response.serverError().entity(e).build());
+                requestContext.abortWith(Response.serverError().entity(
+                        ErrorDetails.reportAsMap(logger, "Exception applying before/after method interceptor", e)).build());
             }
         }
     }

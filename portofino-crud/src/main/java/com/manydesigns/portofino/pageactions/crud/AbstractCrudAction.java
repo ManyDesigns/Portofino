@@ -41,6 +41,7 @@ import com.manydesigns.elements.util.MimeTypes;
 import com.manydesigns.elements.util.ReflectionUtil;
 import com.manydesigns.elements.util.Util;
 import com.manydesigns.elements.xml.XhtmlBuffer;
+import com.manydesigns.portofino.servlets.ErrorDetails;
 import com.manydesigns.portofino.audit.AccessAuditable;
 import com.manydesigns.portofino.audit.AuditEvent;
 import com.manydesigns.portofino.PortofinoProperties;
@@ -578,9 +579,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                     createPostProcess(object);
                     commitTransaction();
                 } catch (Throwable e) {
-                    String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                    logger.warn(rootCauseMessage, e);
-                    SessionMessages.addErrorMessage(rootCauseMessage);
+                    SessionMessages.addErrorMessage(ErrorDetails.report(logger, "Could not save object", e));
                     saveTemporaryBlobs();
                     return getCreateView();
                 }
@@ -589,9 +588,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                     BlobUtils.loadBlobs(form, getTemporaryBlobManager(), true);
                     BlobUtils.saveBlobs(form, getBlobManager());
                 } catch (IOException e) {
-                    String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                    logger.error("Could not persist blobs!", e);
-                    SessionMessages.addErrorMessage(rootCauseMessage);
+                    SessionMessages.addErrorMessage(ErrorDetails.report(logger, "Could not persist blobs", e));
                 }
                 if(isPopup()) {
                     popupCloseCallback += "(true)";
@@ -655,9 +652,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                     editPostProcess(object);
                     commitTransaction();
                 } catch (Throwable e) {
-                    String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                    logger.warn(rootCauseMessage, e);
-                    SessionMessages.addErrorMessage(rootCauseMessage);
+                    SessionMessages.addErrorMessage(ErrorDetails.report(logger, "Could not save object", e));
                     saveTemporaryBlobs();
                     return getEditView();
                 }
@@ -667,9 +662,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                     BlobUtils.loadBlobs(form, getTemporaryBlobManager(), true);
                     persistNewBlobs(blobsBefore, blobsAfter);
                 } catch (IOException e) {
-                    String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                    logger.error("Could not persist blobs!", e);
-                    SessionMessages.addErrorMessage(rootCauseMessage);
+                    SessionMessages.addErrorMessage(ErrorDetails.report(logger, "Could not persist blobs", e));
                 }
 
                 SessionMessages.addInfoMessage(ElementsThreadLocals.getText("object.updated.successfully"));
@@ -766,9 +759,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
             try {
                 commitTransaction();
             } catch (Throwable e) {
-                String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                logger.warn(rootCauseMessage, e);
-                SessionMessages.addErrorMessage(rootCauseMessage);
+                SessionMessages.addErrorMessage(ErrorDetails.report(logger, "Could not save objects", e));
                 return getBulkEditView();
             }
             SessionMessages.addInfoMessage(
@@ -795,9 +786,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                 deleteBlobs(object);
                 SessionMessages.addInfoMessage(ElementsThreadLocals.getText("object.deleted.successfully"));
             } catch (Exception e) {
-                String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                logger.debug(rootCauseMessage, e);
-                SessionMessages.addErrorMessage(rootCauseMessage);
+                SessionMessages.addErrorMessage(ErrorDetails.report(logger, "Could not delete object", e));
                 return read();
             }
         }
@@ -835,8 +824,7 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
             }
             SessionMessages.addInfoMessage(ElementsThreadLocals.getText("_.objects.deleted.successfully", deleted));
         } catch (Exception e) {
-            logger.warn(ExceptionUtils.getRootCauseMessage(e), e);
-            SessionMessages.addErrorMessage(ExceptionUtils.getRootCauseMessage(e));
+            SessionMessages.addErrorMessage(ErrorDetails.report(logger, "Could not delete objects", e));
         }
 
         return getSuccessfulDeleteView();
@@ -2403,9 +2391,8 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                     createPostProcess(object);
                     commitTransaction();
                 } catch (Throwable e) {
-                    String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                    logger.warn(rootCauseMessage, e);
-                    return Response.serverError().entity(e).build();
+                    return Response.serverError()
+                            .entity(ErrorDetails.reportAsMap(logger, "Could not save object", e)).build();
                 }
                 return objectCreated();
             } else {
@@ -2442,9 +2429,8 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                     BlobUtils.saveBlobs(form, getBlobManager());
                     commitTransaction();
                 } catch (Throwable e) {
-                    String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                    logger.warn(rootCauseMessage, e);
-                    return Response.serverError().entity(e).build();
+                    return Response.serverError()
+                            .entity(ErrorDetails.reportAsMap(logger, "Could not save object", e)).build();
                 }
                 return objectCreated();
             }
@@ -2516,9 +2502,8 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                     editPostProcess(object);
                     commitTransaction();
                 } catch (Throwable e) {
-                    String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                    logger.warn(rootCauseMessage, e);
-                    return Response.serverError().entity(e).build();
+                    return Response.serverError()
+                            .entity(ErrorDetails.reportAsMap(logger, "Could not save object", e)).build();
                 }
                 form.readFromObject(object); //Re-read so that the full object is returned
                 return Response.ok(form).build();
@@ -2559,9 +2544,8 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
             try {
                 commitTransaction();
             } catch (Throwable e) {
-                String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                logger.warn(rootCauseMessage, e);
-                return Response.serverError().entity(e).build();
+                return Response.serverError()
+                        .entity(ErrorDetails.reportAsMap(logger, "Could not save objects", e)).build();
             }
             return Response.ok(idsNotUpdated).build();
         } else {
@@ -2595,9 +2579,8 @@ public abstract class AbstractCrudAction<T> extends AbstractPageAction implement
                     editPostProcess(object);
                     commitTransaction();
                 } catch (Throwable e) {
-                    String rootCauseMessage = ExceptionUtils.getRootCauseMessage(e);
-                    logger.warn(rootCauseMessage, e);
-                    return Response.serverError().entity(e).build();
+                    return Response.serverError()
+                            .entity(ErrorDetails.reportAsMap(logger, "Could not save object", e)).build();
                 }
                 boolean blobSaved = true;
                 try {

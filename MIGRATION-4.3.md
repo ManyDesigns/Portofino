@@ -517,6 +517,28 @@ Notes:
   future, replacing them with Argon2id hashes of the legacy hashes;
 - JSON Web Tokens are no longer hashed at every request (they are verified by their signature).
 
+## Error messages ##
+
+Unexpected errors no longer show their details to users: exception messages often contain SQL, table and
+column names, constraint names, file paths or data. The exception is logged with an error id (e.g.
+`Could not save object [error id 3FA9C21B]`), and the user sees a generic message with that id:
+
+* CRUD create, update, bulk update and delete failures, and blob save failures (flash messages);
+* REST CRUD errors and errors of the REST interceptors: the body is `{"message": ..., "errorId": ...}` instead of the
+  serialized exception (which included the stack trace);
+* the message shown when a page fails while being prepared, and the error box of `pageaction-error.jsp`
+  (`forwardToPageActionError`, used e.g. by charts).
+
+portofino-base also declares a default error page, `/m/base/error.jsp`, for errors and uncaught exceptions: unlike
+Tomcat's, it doesn't show the exception, its stack trace or the server version. An `<error-page>` in the
+application's web.xml takes precedence.
+
+`error.details.visible = true` shows the details again, e.g. during development. Applications that relied on the
+message of an exception thrown in `createValidate`/`createPostProcess` and similar methods to inform the user must
+add it with `SessionMessages.addErrorMessage(...)` instead. The administration pages still show error details to
+administrators. Custom actions can use `com.manydesigns.portofino.servlets.ErrorDetails.report(logger, message, e)`
+to do the same.
+
 ## Encryption (`@Encrypted`, portofino-cryptography) ##
 
 Only applications that set `com.manydesigns.crypto.algorithm = SIM` and use `@Encrypted` properties or blobs are

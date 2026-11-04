@@ -20,6 +20,7 @@
 
 package com.manydesigns.portofino.pageactions;
 
+import com.manydesigns.portofino.servlets.ErrorDetails;
 import com.manydesigns.elements.ElementsThreadLocals;
 import com.manydesigns.elements.forms.Form;
 import com.manydesigns.elements.forms.FormBuilder;
@@ -648,7 +649,9 @@ public abstract class AbstractPageAction extends AbstractActionBean implements P
      * the pageaction is not properly configured.
      */
     public Resolution forwardToPageActionError(Throwable e) {
+        String errorId = ErrorDetails.log(logger, "Page action error", e);
         context.getRequest().setAttribute(PORTOFINO_PAGEACTION_EXCEPTION, e);
+        context.getRequest().setAttribute(ErrorDetails.ERROR_ID_ATTRIBUTE, errorId);
         return new ForwardResolution("/m/pageactions/pageaction-error.jsp");
     }
 

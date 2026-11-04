@@ -9,13 +9,13 @@ import com.manydesigns.portofino.pageactions.activitystream.ActivityStreamAction
 import com.manydesigns.portofino.persistence.Persistence
 import com.manydesigns.portofino.security.AccessLevel
 import com.manydesigns.portofino.security.RequiresPermissions
+import com.manydesigns.portofino.servlets.ErrorDetails
 import com.manydesigns.portofino.tt.TtUtils
 import net.sourceforge.stripes.action.Before
 import net.sourceforge.stripes.action.ForwardResolution
 import net.sourceforge.stripes.action.RedirectResolution
 import net.sourceforge.stripes.action.Resolution
 import org.apache.commons.text.StringEscapeUtils
-import org.apache.commons.lang3.exception.ExceptionUtils
 import org.apache.shiro.SecurityUtils
 import org.hibernate.Session
 
@@ -100,7 +100,7 @@ class TicketActivityAction extends ActivityStreamAction {
             session.getTransaction().commit();
             SessionMessages.addInfoMessage("Comment posted successfully");
         } catch (Throwable e) {
-            String message = "Your comment could not be posted: " + ExceptionUtils.getRootCauseMessage(e);
+            String message = "Your comment could not be posted. " + ErrorDetails.report(logger, "Could not post comment", e);
             SessionMessages.addErrorMessage(message);
         }
         return new RedirectResolution("/projects/$ticket.project/tickets/$ticket.project/$ticket.n")

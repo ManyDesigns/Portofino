@@ -1,5 +1,5 @@
 <%@ page import="com.manydesigns.portofino.pageactions.AbstractPageAction" %><%@
-    page import="org.apache.commons.lang3.exception.ExceptionUtils" %><%@
+    page import="com.manydesigns.portofino.servlets.ErrorDetails" %><%@
     page contentType="text/html;charset=UTF-8" language="java" pageEncoding="UTF-8" %><%@
     taglib prefix="c" uri="jakarta.tags.core"%><%@
     taglib prefix="stripes" uri="http://stripes.sourceforge.net/stripes-dynattr.tld"%><%@
@@ -13,12 +13,11 @@
     <stripes:layout-component name="pageBody">
         <%
             Object exception = request.getAttribute(AbstractPageAction.PORTOFINO_PAGEACTION_EXCEPTION);
+            Object errorId = request.getAttribute(ErrorDetails.ERROR_ID_ATTRIBUTE);
             if(exception instanceof Throwable) {
-                Throwable rootCause = ExceptionUtils.getRootCause((Throwable) exception);
-                if(rootCause == null) {
-                    rootCause = (Throwable) exception;
-                }
-                pageContext.setAttribute("exceptionString", rootCause.toString());
+                //Only the error id, unless error.details.visible is set
+                pageContext.setAttribute("exceptionString",
+                        ErrorDetails.describe(errorId != null ? errorId.toString() : "", (Throwable) exception));
             } else {
                 pageContext.setAttribute("exceptionString", "unknown");
             }

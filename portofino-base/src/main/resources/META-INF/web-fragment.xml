@@ -15,6 +15,12 @@
         </listener-class>
     </listener>
 
+    <!-- Default error page, which doesn't reveal exceptions or the server version; an error-page in the
+         application's web.xml takes precedence -->
+    <error-page>
+        <location>/m/base/error.jsp</location>
+    </error-page>
+
     <!-- Security headers; see SecurityHeadersFilter for the init-params to change them -->
     <filter>
         <filter-name>PortofinoSecurityHeadersFilter</filter-name>

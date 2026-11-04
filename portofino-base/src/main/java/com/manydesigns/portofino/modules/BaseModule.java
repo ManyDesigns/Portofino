@@ -31,6 +31,7 @@ package com.manydesigns.portofino.modules;
 
 import com.manydesigns.portofino.PortofinoProperties;
 import com.manydesigns.portofino.audit.AuditLog;
+import com.manydesigns.portofino.servlets.ErrorDetails;
 import com.manydesigns.portofino.shiro.OneTimeTokens;
 import com.manydesigns.portofino.shiro.PasswordPolicies;
 import com.manydesigns.portofino.cache.CacheResetListenerRegistry;
@@ -143,6 +144,7 @@ public class BaseModule implements Module {
         AuditLog.configure(configuration);
         PasswordPolicies.configure(configuration);
         OneTimeTokens.configure(configuration);
+        ErrorDetails.configure(configuration);
 
         logger.debug("Installing cache reset listener registry");
         CacheResetListenerRegistry cacheResetListenerRegistry = new CacheResetListenerRegistry();

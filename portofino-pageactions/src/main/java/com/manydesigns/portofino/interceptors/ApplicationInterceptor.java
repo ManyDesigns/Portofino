@@ -20,6 +20,7 @@
 
 package com.manydesigns.portofino.interceptors;
 
+import com.manydesigns.portofino.servlets.ErrorDetails;
 import com.manydesigns.elements.ElementsThreadLocals;
 import com.manydesigns.elements.messages.SessionMessages;
 import com.manydesigns.portofino.RequestAttributes;
@@ -35,7 +36,6 @@ import net.sourceforge.stripes.controller.Interceptor;
 import net.sourceforge.stripes.controller.Intercepts;
 import net.sourceforge.stripes.controller.LifecycleStage;
 import ognl.OgnlContext;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.lang3.time.StopWatch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -88,10 +88,11 @@ public class ApplicationInterceptor implements Interceptor {
                     page.setPrepared(true);
                 } catch (Throwable t) {
                     request.setAttribute(DispatcherLogic.INVALID_PAGE_INSTANCE, page);
-                    logger.error("PageAction prepare failed for " + page, t);
+                    String errorId = ErrorDetails.log(logger, "PageAction prepare failed for " + page, t);
                     if(!PageActionLogic.isEmbedded(actionBean)) {
                         String msg = MessageFormat.format
-                                (ElementsThreadLocals.getText("this.page.has.thrown.an.exception.during.execution"), ExceptionUtils.getRootCause(t));
+                                (ElementsThreadLocals.getText("this.page.has.thrown.an.exception.during.execution"),
+                                 ErrorDetails.describe(errorId, t));
                         SessionMessages.addErrorMessage(msg);
                     }
                     request.setAttribute("http-error-code", 500);
