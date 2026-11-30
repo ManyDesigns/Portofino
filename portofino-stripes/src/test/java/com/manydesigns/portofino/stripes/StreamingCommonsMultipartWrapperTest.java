@@ -114,6 +114,30 @@ public class StreamingCommonsMultipartWrapperTest {
         assertTrue(tempFiles.get(1).file.exists());
     }
 
+    @Test
+    public void testFileNamesNotUsedForTempFiles() throws Exception {
+        String longName = "a".repeat(300) + ".txt";
+        String[] names = { "../../etc/passwd", "dir/sub/x.txt", "C:\\Users\\me\\x.txt", longName };
+        Body body = new Body();
+        for (int i = 0; i < names.length; i++) {
+            body.file("f" + i, names[i], "content" + i);
+        }
+        StreamingCommonsMultipartWrapper wrapper = newWrapper(10);
+        wrapper.build(request(body), tempDir(), 1024 * 1024);
+
+        for (int i = 0; i < names.length; i++) {
+            FileBean file = wrapper.getFileParameterValue("f" + i);
+            try (InputStream inputStream = file.getInputStream()) {
+                assertEquals(IOUtils.toString(inputStream, StandardCharsets.UTF_8), "content" + i);
+            }
+        }
+        assertEquals(tempFiles.size(), names.length);
+        for (SimpleTempFileService.SimpleTempFile tempFile : tempFiles) {
+            assertEquals(tempFile.file.getParentFile().getCanonicalFile(), tempDir().getCanonicalFile());
+            assertTrue(tempFile.file.getName().startsWith("portofino-"), tempFile.file.getName());
+        }
+    }
+
     static StreamingCommonsMultipartWrapper newWrapper(long maxPartCount) {
         return new StreamingCommonsMultipartWrapper() {
             @Override

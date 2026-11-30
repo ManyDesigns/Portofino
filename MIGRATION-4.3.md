@@ -191,7 +191,8 @@ Only relevant for code using commons-fileupload directly: `setSizeMax()` and `se
 - Multipart requests (file uploads) with more than 1000 parts (form fields and files) are rejected, to protect
   against denial of service with requests made of many small parts. Forms with more fields can raise the limit with
   the `FileUpload.MaximumPartCount` context parameter in `web.xml` (`-1` disables it), like Stripes'
-  `FileUpload.MaximumPostSize`. The temporary files of rejected uploads are now deleted.
+  `FileUpload.MaximumPostSize`. The temporary files of rejected uploads are now deleted. The names of the temporary
+  files no longer contain the name of the uploaded file, which comes from the client.
 - `commons-logging` is no longer a dependency of `portofino-pageactions`, `portofino-database` and `portofino-s3`:
   the commons-logging API is provided by `jcl-over-slf4j`, which the application must declare (see the checklist).
 - After login, Shiro 2.2 replaces the session with a new one (session fixation protection), keeping its attributes.
