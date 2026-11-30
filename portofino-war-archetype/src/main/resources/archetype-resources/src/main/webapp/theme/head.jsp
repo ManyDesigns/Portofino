@@ -37,8 +37,6 @@
 <script type="text/javascript" src="<stripes:url value='/m/chart/chartjs/chartjs-configuration.js' />" ></script>
 
 <link rel="stylesheet" type="text/css" href="<stripes:url value='/theme/portofino.css' />">
-<link type="text/css" rel="stylesheet" href="<stripes:url value="/m/openid/openid-selector/css/openid.css" />" />
-<link type="text/css" rel="stylesheet" href="<stripes:url value="/m/openid/openid-form.css" />" />
 
 <script type="text/javascript" src="<stripes:url value='/m/pageactions/portofino-messages.js' />" ></script>
 <script type="text/javascript" src="<stripes:url value='/m/pageactions/portofino.js' />" ></script>

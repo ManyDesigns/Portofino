@@ -28,7 +28,7 @@ import org.apache.shiro.subject.PrincipalCollection;
 
 /**
  * Records authentication events in the audit log, for all the authentication methods (login form, HTTP basic,
- * JSON Web Tokens, OpenID, Google, etc.):
+ * JSON Web Tokens, Google, etc.):
  * <ul>
  *     <li>login, login with a password reset token (action password.reset) and sign up confirmation
  *     (action signup.confirm), successful or failed;</li>

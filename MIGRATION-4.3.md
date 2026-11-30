@@ -159,6 +159,22 @@ used by Jersey 3. It was removed together with `javax.validation:validation-api`
 Validation must declare a Jakarta implementation (hibernate-validator 8 or later) and, for REST resources,
 `org.glassfish.jersey.ext:jersey-bean-validation`.
 
+## OpenID removed ##
+
+The `portofino-openid` module was removed. It implemented OpenID 2.0, a protocol that is obsolete and no longer
+offered by the major providers, through openid4java (unmaintained), and it shipped old JavaScript libraries
+(jQuery 1.2.6, Prototype, MooTools) under `/m/openid/`.
+
+- Remove the `portofino-openid` dependency from the application's pom.xml.
+- Remove the `openid.css` and `openid-form.css` links from `theme/head.jsp` (they were in the archetype).
+- Remove `module.openid.migration.version` from `portofino.properties`.
+- Delete the pages that use `OpenIdLoginAction` and the code that handles `OpenIDToken` in `Security.groovy`:
+
+        grep -rnE "openid|OpenId|OpenID" src/
+
+For single sign-on, use an OpenID Connect provider (e.g. through a Shiro realm or a library such as pac4j), or the
+Google login of `portofino-google`.
+
 ## OGNL 3.4 ##
 
 OGNL was upgraded from 3.2 to 3.4. Expressions (guards, `%{...}` formats, `@Guard(test = ...)`, etc.) work as
@@ -264,7 +280,7 @@ Recorded events:
 
 | Category | Action | When |
 |----------|--------|------|
-| `security` | `login` | Login (any method: form, HTTP basic, OpenID, Google, ...), successful or failed. Successful JSON Web Token authentications, which happen at every API request, are not recorded. |
+| `security` | `login` | Login (any method: form, HTTP basic, Google, ...), successful or failed. Successful JSON Web Token authentications, which happen at every API request, are not recorded. |
 | `security` | `logout` | Logout. |
 | `security` | `password.reset.request` | Password reset requested (with the email address; outcome FAILURE for unknown addresses). |
 | `security` | `password.reset` | Password reset with the token received by email. |

@@ -260,16 +260,6 @@ Site: http://nekohtml.sourceforge.net/
 File: nekohtml-1.9.10.jar
 License: Apache License v2.0
 
-openid-selector
-Site: https://code.google.com/p/openid-selector/
-Files: openid-selector directory
-License: BSD
-
-openid4java
-Site: http://code.google.com/p/openid4java/
-File: openid4java-1.0.0.jar
-License: Apache License v2.0
-
 Quartz Scheduler
 Site: http://quartz-scheduler.org/
 File: quartz-2.3.2.jar

@@ -157,13 +157,6 @@
             <version>${portofino.version}</version>
             <scope>compile</scope>
         </dependency>
-        <!-- OpenID support. -->
-        <dependency>
-            <groupId>com.manydesigns</groupId>
-            <artifactId>portofino-openid</artifactId>
-            <version>${portofino.version}</version>
-            <scope>compile</scope>
-        </dependency>
         <!-- Support for the Atmosphere framework (push notifications). -->
         <dependency>
             <groupId>com.manydesigns</groupId>
