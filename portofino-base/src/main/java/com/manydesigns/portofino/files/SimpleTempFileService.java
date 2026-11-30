@@ -41,7 +41,8 @@ public class SimpleTempFileService extends TempFileService {
 
         public SimpleTempFile(String mimeType, String name) throws IOException {
             super(mimeType, name);
-            file = File.createTempFile("temp." +  name, ".temp");
+            //The name comes from the client: it can contain path separators or exceed the file name length limit
+            file = File.createTempFile("portofino-", ".temp");
         }
 
         @Override
