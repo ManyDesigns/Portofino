@@ -170,5 +170,11 @@
             <version>${jackson.version}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Commons Configuration logs through commons-logging, which applications provide via jcl-over-slf4j -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>jcl-over-slf4j</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>
