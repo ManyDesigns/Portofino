@@ -231,9 +231,9 @@ Files: jquery-ui-1.12.0.jar
 License: MIT
 
 JSON
-Site: http://www.json.org
-File: json-20140107.jar
-License: JSON License (http://www.json.org/license.html)
+Site: https://github.com/stleary/JSON-java
+File: json-20260814.jar
+License: Public Domain
 
 JSoup
 Site: http://jsoup.org/

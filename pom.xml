@@ -98,7 +98,7 @@
         <jsp.api.version>2.3.0</jsp.api.version>
         <!-- 0.9.7 rompe compatibilita con Hibernate 4? -->
         <jsqlparser.version>0.9.6</jsqlparser.version>
-        <json.version>20231013</json.version>
+        <json.version>20260814</json.version>
         <jsoup.version>1.23.2</jsoup.version>
         <jstl.version>1.2</jstl.version>
         <jxl.version>2.6.12</jxl.version>

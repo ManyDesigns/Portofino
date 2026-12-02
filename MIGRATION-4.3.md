@@ -620,6 +620,7 @@ temporarily, e.g. if other applications read the same data with an earlier versi
 | Apache Shiro | 2.0.4 | 2.2.1 |
 | c3p0 | 0.9.5.5 | 0.14.2 |
 | jsoup | 1.18.3 | 1.23.2 |
+| org.json (JSON-java) | 20231013 | 20260814 |
 | Guava | 33.0.0-jre | 33.7.2-jre |
 | Jakarta Mail | 2.0.1 | 2.0.2 |
 | Logback | 1.3.15 | 1.5.38 |
