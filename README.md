@@ -1,6 +1,6 @@
 # ManyDesigns Portofino 5 #
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/com.manydesigns/portofino/badge.svg)](https://maven-badges.herokuapp.com/maven-central/com.manydesigns/portofino)
+[![Maven Central](https://img.shields.io/maven-central/v/com.manydesigns/portofino)](https://central.sonatype.com/artifact/com.manydesigns/portofino)
 [![Language grade: Java](https://img.shields.io/lgtm/grade/java/g/ManyDesigns/Portofino.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/ManyDesigns/Portofino/context:java)
 [![Language grade: JavaScript](https://img.shields.io/lgtm/grade/javascript/g/ManyDesigns/Portofino.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/ManyDesigns/Portofino/context:javascript)
 [![Build Status](https://github.com/ManyDesigns/Portofino/actions/workflows/build.yml/badge.svg)](https://github.com/ManyDesigns/Portofino/actions/workflows/build.yml)
